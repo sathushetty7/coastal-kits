@@ -71,22 +71,6 @@ function formatDate(date: string) {
   }).format(new Date(date));
 }
 
-function getPaymentBadge(status: string) {
-  switch (status) {
-    case "paid":
-      return "bg-green-100 text-green-700";
-
-    case "failed":
-      return "bg-red-100 text-red-700";
-
-    case "refunded":
-      return "bg-orange-100 text-orange-700";
-
-    default:
-      return "bg-black/5 text-black/55";
-  }
-}
-
 export default async function AdminCustomersPage() {
   const supabase = await createClient();
 
@@ -94,12 +78,6 @@ export default async function AdminCustomersPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  /*
-   * Login protection.
-   *
-   * Proper admin-role protection can be added
-   * separately using your admin_users table.
-   */
   if (!user) {
     return (
       <main className="min-h-screen bg-[#f5f5f2] text-[#111111]">
@@ -137,37 +115,23 @@ export default async function AdminCustomersPage() {
    * Load customer profiles.
    */
   const { data: profiles, error: profilesError } =
-  await supabase
-    .from("profiles")
-    .select(
-      `
-        id,
-        full_name,
-        phone,
-        avatar_url,
-        referral_code,
-        created_at,
-        role
-      `,
-    )
-    .eq("role", "customer")
-    .order("created_at", {
-      ascending: false,
-    });
-
-console.log("========== CUSTOMERS DEBUG ==========");
-console.log("PROFILE QUERY ERROR:", profilesError);
-console.log("PROFILE COUNT:", profiles?.length ?? 0);
-console.log(
-  "PROFILES:",
-  profiles?.map((profile) => ({
-    id: profile.id,
-    name: profile.full_name,
-    role: profile.role,
-    created_at: profile.created_at,
-  })),
-);
-console.log("======================================");
+    await supabase
+      .from("profiles")
+      .select(
+        `
+          id,
+          full_name,
+          phone,
+          avatar_url,
+          referral_code,
+          created_at,
+          role
+        `,
+      )
+      .eq("role", "customer")
+      .order("created_at", {
+        ascending: false,
+      });
 
   if (profilesError) {
     console.error(
@@ -199,17 +163,43 @@ console.log("======================================");
 
   const customerProfiles = (profiles ?? []) as Profile[];
 
-  console.log("SUPABASE CUSTOMER DATA:", profiles);
-console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
-
   const customerIds = customerProfiles.map(
     (profile) => profile.id,
   );
 
   /*
-   * Load related customer data.
+   * Registered / non-registered / total users.
    *
-   * We only query these tables if there are customers.
+   * Registered users come from profiles.
+   * Non-registered users come from anonymous_visitors.
+   */
+  const registeredUsers = customerProfiles.length;
+
+  const {
+    count: anonymousVisitorCount,
+    error: anonymousVisitorsError,
+  } = await supabase
+    .from("anonymous_visitors")
+    .select("*", {
+      count: "exact",
+      head: true,
+    });
+
+  if (anonymousVisitorsError) {
+    console.error(
+      "ADMIN CUSTOMERS ANONYMOUS VISITORS ERROR:",
+      anonymousVisitorsError,
+    );
+  }
+
+  const nonRegisteredUsers =
+    anonymousVisitorCount ?? 0;
+
+  const totalUsers =
+    registeredUsers + nonRegisteredUsers;
+
+  /*
+   * Load related customer data.
    */
   let orders: Order[] = [];
   let addresses: Address[] = [];
@@ -353,6 +343,9 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
 
   /*
    * Dashboard statistics.
+   *
+   * Customers with orders remains completely
+   * independent from anonymous visitors.
    */
   const totalCustomers = customers.length;
 
@@ -384,8 +377,7 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
           (sum, order) =>
             sum +
             Number(
-              order.seashell_discount_paise ||
-                0,
+              order.seashell_discount_paise || 0,
             ),
           0,
         ),
@@ -426,6 +418,7 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
               className="group inline-flex h-11 w-fit items-center justify-center gap-3 rounded-full border border-black/15 bg-white px-5 text-sm font-semibold transition duration-200 hover:-translate-y-0.5 hover:border-black hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2"
             >
               View Orders
+
               <span
                 aria-hidden="true"
                 className="transition-transform duration-200 group-hover:translate-x-0.5"
@@ -439,12 +432,13 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
         {/* Stats */}
         <section
           aria-label="Customer statistics"
-          className="mt-6 grid gap-px overflow-hidden rounded-[22px] border border-black/[0.07] bg-black/[0.07] sm:grid-cols-2 lg:grid-cols-4"
+          className="mt-6 grid gap-px overflow-hidden rounded-[22px] border border-black/[0.07] bg-black/[0.07] sm:grid-cols-2 lg:grid-cols-3"
         >
+          {/* Registered Users */}
           <div className="bg-white px-5 py-5 sm:px-6 sm:py-6">
             <div className="flex items-start justify-between gap-4">
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/40">
-                Total customers
+                Registered users
               </p>
 
               <span className="text-[10px] font-medium text-black/25">
@@ -453,14 +447,57 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
             </div>
 
             <p className="mt-5 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
-              {totalCustomers}
+              {registeredUsers}
             </p>
 
             <p className="mt-2 text-xs text-black/35">
-              Registered customer accounts
+              Users with a registered account
             </p>
           </div>
 
+          {/* Non-Registered Users */}
+          <div className="bg-white px-5 py-5 sm:px-6 sm:py-6">
+            <div className="flex items-start justify-between gap-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/40">
+                Non-registered users
+              </p>
+
+              <span className="text-[10px] font-medium text-black/25">
+                02
+              </span>
+            </div>
+
+            <p className="mt-5 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
+              {nonRegisteredUsers}
+            </p>
+
+            <p className="mt-2 text-xs text-black/35">
+              Anonymous visitors
+            </p>
+          </div>
+
+          {/* Total Users */}
+          <div className="bg-black px-5 py-5 text-white sm:px-6 sm:py-6">
+            <div className="flex items-start justify-between gap-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50">
+                Total users
+              </p>
+
+              <span className="text-[10px] font-medium text-white/30">
+                03
+              </span>
+            </div>
+
+            <p className="mt-5 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
+              {totalUsers}
+            </p>
+
+            <p className="mt-2 text-xs text-white/40">
+              Registered + non-registered
+            </p>
+          </div>
+
+          {/* Customers With Orders */}
           <div className="bg-white px-5 py-5 sm:px-6 sm:py-6">
             <div className="flex items-start justify-between gap-4">
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/40">
@@ -468,7 +505,7 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
               </p>
 
               <span className="text-[10px] font-medium text-black/25">
-                02
+                04
               </span>
             </div>
 
@@ -481,6 +518,7 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
             </p>
           </div>
 
+          {/* Customer Revenue */}
           <div className="bg-white px-5 py-5 sm:px-6 sm:py-6">
             <div className="flex items-start justify-between gap-4">
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/40">
@@ -488,7 +526,7 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
               </p>
 
               <span className="text-[10px] font-medium text-black/25">
-                03
+                05
               </span>
             </div>
 
@@ -501,6 +539,7 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
             </p>
           </div>
 
+          {/* C-Shell Discounts */}
           <div className="bg-black px-5 py-5 text-white sm:px-6 sm:py-6">
             <div className="flex items-start justify-between gap-4">
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50">
@@ -508,7 +547,7 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
               </p>
 
               <span className="text-[10px] font-medium text-white/30">
-                04
+                06
               </span>
             </div>
 
@@ -676,7 +715,6 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
                           key={profile.id}
                           className="group border-b border-black/[0.055] transition-colors duration-200 last:border-0 hover:bg-[#fafaf8]"
                         >
-                          {/* Customer */}
                           <td className="px-7 py-5">
                             <div className="flex items-center gap-3.5">
                               {profile.avatar_url ? (
@@ -711,7 +749,6 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
                             </div>
                           </td>
 
-                          {/* Contact */}
                           <td className="px-5 py-5">
                             <p className="text-sm font-medium">
                               {profile.phone ||
@@ -730,7 +767,6 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
                             )}
                           </td>
 
-                          {/* Orders */}
                           <td className="px-5 py-5">
                             <p className="text-sm font-semibold">
                               {orders.length}
@@ -745,7 +781,6 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
                             </div>
                           </td>
 
-                          {/* Spent */}
                           <td className="px-5 py-5">
                             <p className="text-sm font-semibold tracking-[-0.01em]">
                               {formatPrice(
@@ -754,7 +789,6 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
                             </p>
                           </td>
 
-                          {/* C-Shells */}
                           <td className="px-5 py-5">
                             <p className="text-sm font-semibold tracking-[-0.01em]">
                               {formatPrice(
@@ -763,7 +797,6 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
                             </p>
                           </td>
 
-                          {/* Coupons */}
                           <td className="px-5 py-5">
                             <p className="text-sm font-semibold">
                               {coupons.length}
@@ -779,7 +812,6 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
                             )}
                           </td>
 
-                          {/* Joined */}
                           <td className="px-5 py-5">
                             <p className="text-sm text-black/70">
                               {formatDate(
@@ -866,7 +898,6 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
                       key={profile.id}
                       className="p-5 transition-colors duration-200 hover:bg-[#fafaf8] sm:p-7"
                     >
-                      {/* Customer identity */}
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex min-w-0 items-start gap-3.5">
                           {profile.avatar_url ? (
@@ -913,7 +944,6 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
                         </span>
                       </div>
 
-                      {/* Customer metrics */}
                       <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[18px] border border-black/[0.07] bg-black/[0.07]">
                         <div className="bg-[#fafaf8] p-4">
                           <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-black/35">
@@ -973,7 +1003,6 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
                         </div>
                       </div>
 
-                      {/* Address */}
                       {defaultAddress && (
                         <div className="mt-4 rounded-[18px] border border-black/[0.08] p-4 sm:p-5">
                           <div className="flex items-center justify-between gap-4">
@@ -1022,7 +1051,6 @@ console.log("CUSTOMER COUNT:", profiles?.length ?? 0);
                         </div>
                       )}
 
-                      {/* Referral */}
                       {referral && (
                         <div className="mt-4 flex flex-col gap-3 rounded-[18px] bg-black p-4 text-white sm:flex-row sm:items-center sm:justify-between sm:p-5">
                           <div>

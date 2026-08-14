@@ -3,10 +3,16 @@
 import { useState } from "react";
 import { signUp } from "@/lib/auth/actions";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 export default function SignupPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+
+  const searchParams = useSearchParams();
+
+  const redirectTo =
+    searchParams.get("redirect") || "/";
 
   async function handleSubmit(formData: FormData) {
     setError("");
@@ -34,6 +40,21 @@ export default function SignupPage() {
       return;
     }
 
+    /*
+     * Preserve the page the customer originally
+     * wanted to visit.
+     *
+     * Example:
+     * /account/signup?redirect=/checkout
+     *
+     * becomes:
+     * redirectTo = /checkout
+     */
+    formData.set(
+      "redirectTo",
+      redirectTo,
+    );
+
     const result = await signUp(formData);
 
     if (result?.error) {
@@ -43,6 +64,14 @@ export default function SignupPage() {
 
     setSuccess(true);
   }
+
+  const loginHref = `/account/login${
+    searchParams.get("redirect")
+      ? `?redirect=${encodeURIComponent(
+          searchParams.get("redirect")!,
+        )}`
+      : ""
+  }`;
 
   return (
     <main className="min-h-screen bg-[#f7f7f4] text-[#111111]">
@@ -142,7 +171,7 @@ export default function SignupPage() {
                     </p>
 
                     <Link
-                      href="/account/login"
+                      href={loginHref}
                       className="mt-7 inline-flex h-12 items-center justify-center rounded-full bg-black px-7 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-black/85 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2"
                     >
                       Go to Sign In
@@ -284,12 +313,14 @@ export default function SignupPage() {
                           stroke="currentColor"
                           strokeWidth="1.7"
                         />
+
                         <path
                           d="M12 8v5"
                           stroke="currentColor"
                           strokeWidth="1.7"
                           strokeLinecap="round"
                         />
+
                         <circle
                           cx="12"
                           cy="16.2"
@@ -332,7 +363,7 @@ export default function SignupPage() {
                 <p className="mt-8 text-center text-[13px] text-black/45">
                   Already have an account?{" "}
                   <Link
-                    href="/account/login"
+                    href={loginHref}
                     className="font-semibold text-black underline decoration-black/25 underline-offset-4 transition-colors hover:decoration-black"
                   >
                     Sign In

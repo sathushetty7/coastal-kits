@@ -370,7 +370,11 @@ export default function CheckoutPage() {
           session?.user ?? null;
 
         /*
-         * Guest checkout is allowed.
+         * If the customer is not logged in,
+         * they can still view and fill the checkout page.
+         *
+         * Authentication is required only when
+         * they click "Continue to payment".
          */
 
         if (!user) {
@@ -937,9 +941,108 @@ export default function CheckoutPage() {
       return;
     }
 
-    setSubmitting(true);
+    /*
+     * -------------------------------------------------------
+     * AUTHENTICATION CHECK
+     * -------------------------------------------------------
+     *
+     * Customers are allowed to fill the checkout page
+     * without an account.
+     *
+     * But they MUST be logged in before an order can
+     * be created / payment can be reached.
+     *
+     * Their checkout information is saved first so that
+     * after login/signup they return to the same checkout
+     * page with their information intact.
+     */
 
     try {
+      const supabase =
+        createClient();
+
+      const {
+        data: { session },
+        error: sessionError,
+      } =
+        await supabase.auth.getSession();
+
+      if (sessionError) {
+        console.error(
+          "Unable to check authentication:",
+          sessionError,
+        );
+
+        setError(
+          "Unable to verify your account. Please try again.",
+        );
+
+        return;
+      }
+
+      /*
+       * -----------------------------------------------------
+       * NOT LOGGED IN
+       * -----------------------------------------------------
+       */
+
+      if (!session?.user) {
+        /*
+         * Save the current checkout details before
+         * redirecting to login/signup.
+         */
+
+        saveCheckoutDetails(
+          details,
+        );
+
+        /*
+         * Preserve the coupon code too.
+         */
+
+        const normalizedCouponCode =
+          appliedCoupon
+            ?.coupon?.code ||
+          couponCode
+            .trim()
+            .toUpperCase();
+
+        if (
+          normalizedCouponCode
+        ) {
+          sessionStorage.setItem(
+            "coastal-kits-coupon",
+            normalizedCouponCode,
+          );
+        }
+
+        /*
+         * Send the customer to the ACTUAL login page.
+         *
+         * After successful login/signup, that page should
+         * use the redirect query parameter and return the
+         * customer to /checkout.
+         */
+
+        router.push(
+          `/account/login?redirect=${encodeURIComponent(
+            "/checkout",
+          )}`,
+        );
+
+        return;
+      }
+
+      /*
+       * -----------------------------------------------------
+       * LOGGED IN
+       * -----------------------------------------------------
+       *
+       * Continue with the existing order creation flow.
+       */
+
+      setSubmitting(true);
+
       saveCheckoutDetails(
         details,
       );
@@ -1220,11 +1323,13 @@ export default function CheckoutPage() {
         <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
           <div className="animate-pulse">
             <div className="h-3 w-20 rounded-full bg-black/10" />
+
             <div className="mt-6 h-10 w-44 rounded-md bg-black/10 sm:h-12 sm:w-56" />
 
             <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_390px]">
               <div className="rounded-[20px] bg-white p-6 sm:p-9">
                 <div className="h-5 w-48 rounded bg-black/10" />
+
                 <div className="mt-8 space-y-5">
                   <div className="h-12 rounded-xl bg-black/[0.06]" />
                   <div className="h-12 rounded-xl bg-black/[0.06]" />
@@ -1280,6 +1385,7 @@ export default function CheckoutPage() {
               className="group mt-9 inline-flex h-12 items-center justify-center gap-3 rounded-full bg-black px-7 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-black/85 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-4 focus:ring-offset-[#f5f5f2] motion-reduce:transform-none"
             >
               Continue shopping
+
               <span
                 aria-hidden="true"
                 className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none"
@@ -1311,6 +1417,7 @@ export default function CheckoutPage() {
             opacity: 0;
             transform: translateY(10px);
           }
+
           to {
             opacity: 1;
             transform: translateY(0);
@@ -1318,7 +1425,8 @@ export default function CheckoutPage() {
         }
 
         .checkout-reveal {
-          animation: checkoutFadeUp 500ms cubic-bezier(0.22, 1, 0.36, 1)
+          animation: checkoutFadeUp 500ms
+            cubic-bezier(0.22, 1, 0.36, 1)
             both;
         }
 
@@ -1340,7 +1448,6 @@ export default function CheckoutPage() {
       `}</style>
 
       <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-10 lg:px-12 lg:py-14">
-
         {/* HEADER */}
 
         <header className="checkout-reveal border-b border-black/10 pb-8 sm:pb-10">
@@ -1386,7 +1493,6 @@ export default function CheckoutPage() {
         </header>
 
         <div className="mt-8 grid gap-7 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start lg:gap-10 xl:grid-cols-[minmax(0,1fr)_410px] xl:gap-14">
-
           {/* CHECKOUT FORM */}
 
           <section
@@ -1394,7 +1500,6 @@ export default function CheckoutPage() {
             className="checkout-reveal checkout-reveal-delay rounded-[20px] border border-black/[0.06] bg-white shadow-[0_18px_55px_rgba(0,0,0,0.045)]"
           >
             <div className="p-5 sm:p-8 lg:p-10">
-
               {/* CONTACT */}
 
               <div>
@@ -1417,7 +1522,6 @@ export default function CheckoutPage() {
               </div>
 
               <div className="mt-8 grid gap-5">
-
                 <div>
                   <label
                     htmlFor="fullName"
@@ -1504,7 +1608,6 @@ export default function CheckoutPage() {
               {savedAddresses.length >
                 0 && (
                 <div className="mt-12 border-t border-black/[0.08] pt-9">
-
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-3">
@@ -1558,7 +1661,6 @@ export default function CheckoutPage() {
                             }`}
                           >
                             <div className="flex items-start gap-3.5">
-
                               <span
                                 className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition ${
                                   selected
@@ -1673,7 +1775,6 @@ export default function CheckoutPage() {
                 </div>
 
                 <div className="mt-8 grid gap-5">
-
                   <div>
                     <label
                       htmlFor="address"
@@ -2082,7 +2183,6 @@ export default function CheckoutPage() {
                   </div>
                 </div>
               )}
-
             </div>
           </section>
 
@@ -2090,7 +2190,6 @@ export default function CheckoutPage() {
 
           <aside className="checkout-reveal checkout-reveal-delay-2 h-fit lg:sticky lg:top-8">
             <div className="overflow-hidden rounded-[20px] border border-black/[0.06] bg-white shadow-[0_18px_55px_rgba(0,0,0,0.055)]">
-
               {/* SUMMARY HEADER */}
 
               <div className="border-b border-black/[0.08] px-5 py-5 sm:px-7">
@@ -2192,7 +2291,6 @@ export default function CheckoutPage() {
                 {/* TOTALS */}
 
                 <div className="mt-7 border-t border-black/[0.08] pt-6">
-
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-black/45">
                       Subtotal
@@ -2211,6 +2309,7 @@ export default function CheckoutPage() {
                       <div className="mt-4 flex items-center justify-between text-sm">
                         <span className="text-black/45">
                           Discount
+
                           <span className="ml-1.5 text-[10px] text-black/30">
                             (
                             {
@@ -2251,6 +2350,7 @@ export default function CheckoutPage() {
                   <div className="mt-4 flex items-center justify-between text-sm">
                     <span className="text-black/45">
                       GST
+
                       {gstRate !==
                         null && (
                         <span className="ml-1.5 text-[10px] text-black/30">

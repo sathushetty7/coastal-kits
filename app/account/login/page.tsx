@@ -3,12 +3,31 @@
 import { useState } from "react";
 import { signIn } from "@/lib/auth/actions";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 export default function LoginPage() {
   const [error, setError] = useState("");
+  const searchParams = useSearchParams();
 
   async function handleSubmit(formData: FormData) {
     setError("");
+
+    /*
+     * Preserve the page the customer came from.
+     *
+     * Example:
+     * /account/login?redirect=/checkout
+     *
+     * The redirect value is passed to the server action,
+     * which will safely send the user back after login.
+     */
+    const redirectTo =
+      searchParams.get("redirect") || "/";
+
+    formData.set(
+      "redirectTo",
+      redirectTo,
+    );
 
     const result = await signIn(formData);
 
@@ -159,6 +178,7 @@ export default function LoginPage() {
                 className="group flex h-[56px] w-full items-center justify-center gap-3 rounded-full bg-black text-sm font-semibold text-white transition-[transform,background-color,box-shadow] duration-200 hover:bg-[#171717] hover:shadow-[0_12px_30px_rgba(0,0,0,0.16)] active:scale-[0.985]"
               >
                 Sign In
+
                 <span
                   aria-hidden="true"
                   className="text-base transition-transform duration-200 group-hover:translate-x-0.5"
@@ -173,7 +193,13 @@ export default function LoginPage() {
               <p className="text-center text-sm text-black/40">
                 Don't have an account?{" "}
                 <Link
-                  href="/account/signup"
+                  href={`/account/signup${
+                    searchParams.get("redirect")
+                      ? `?redirect=${encodeURIComponent(
+                          searchParams.get("redirect")!,
+                        )}`
+                      : ""
+                  }`}
                   className="font-semibold text-black underline decoration-black/20 underline-offset-4 transition-colors duration-200 hover:decoration-black"
                 >
                   Create one

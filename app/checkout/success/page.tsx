@@ -714,127 +714,106 @@ function SuccessPageContent() {
             </div>
           </section>
 
-          {/* ===================================================
-              SUMMARY
-              =================================================== */}
+         {/* ===================================================
+    SUMMARY
+    =================================================== */}
 
-          <aside className="h-fit">
-            <div className="border border-black/[0.07] bg-white px-5 py-6 shadow-[0_12px_45px_rgba(0,0,0,0.035)] sm:px-7 sm:py-8 lg:sticky lg:top-6">
-              <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-black/35">
-                Payment breakdown
-              </p>
+<aside className="h-fit">
+  <div className="border border-black/[0.07] bg-white px-5 py-6 shadow-[0_12px_45px_rgba(0,0,0,0.035)] sm:px-7 sm:py-8 lg:sticky lg:top-6">
+    <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-black/35">
+      Payment breakdown
+    </p>
 
-              <h2 className="mt-1.5 text-xl font-semibold tracking-[-0.035em]">
-                Order summary
-              </h2>
+    <h2 className="mt-1.5 text-xl font-semibold tracking-[-0.035em]">
+      Order summary
+    </h2>
 
-              <div className="mt-7 space-y-4 text-sm">
+    {/* PRICE BREAKDOWN */}
+    <div className="mt-7 space-y-4 text-sm">
+      {/* SUBTOTAL */}
+      <div className="flex min-w-0 items-center justify-between gap-4">
+        <span className="min-w-0 text-black/45">
+          Subtotal
+        </span>
 
-                {/* SUBTOTAL */}
+        <span className="shrink-0 text-right font-medium">
+          {formatPrice(order.subtotal_paise)}
+        </span>
+      </div>
 
-                <div className="flex justify-between gap-4">
-                  <span className="text-black/45">
-                    Subtotal
-                  </span>
+      {/* DISCOUNT */}
+      {order.discount_paise > 0 && (
+        <div className="flex min-w-0 items-center justify-between gap-4">
+          <span className="min-w-0 text-black/45">
+            Discount
+          </span>
 
-                  <span className="font-medium">
-                    {formatPrice(
-                      order.subtotal_paise,
-                    )}
-                  </span>
-                </div>
+          <span className="shrink-0 text-right font-medium text-emerald-700">
+            -{formatPrice(order.discount_paise)}
+          </span>
+        </div>
+      )}
 
-                {/* DISCOUNT */}
+      {/* SHIPPING */}
+      <div className="flex min-w-0 items-center justify-between gap-4">
+        <span className="min-w-0 text-black/45">
+          Shipping
+        </span>
 
-                {order.discount_paise >
-                  0 && (
-                  <div className="flex justify-between gap-4">
-                    <span className="text-black/45">
-                      Discount
-                    </span>
+        <span className="shrink-0 text-right font-medium">
+          {order.shipping_paise > 0
+            ? formatPrice(order.shipping_paise)
+            : "Free"}
+        </span>
+      </div>
 
-                    <span className="font-medium text-emerald-700">
-                      -
-                      {formatPrice(
-                        order.discount_paise,
-                      )}
-                    </span>
-                  </div>
-                )}
+      {/* TAX */}
+      {order.tax_paise > 0 && (
+        <div className="flex min-w-0 items-center justify-between gap-4">
+          <span className="min-w-0 text-black/45">
+            Tax
+          </span>
 
-                {/* SHIPPING */}
+          <span className="shrink-0 text-right font-medium">
+            {formatPrice(order.tax_paise)}
+          </span>
+        </div>
+      )}
+    </div>
 
-                <div className="flex justify-between gap-4">
-                  <span className="text-black/45">
-                    Shipping
-                  </span>
+    {/* TOTAL */}
+    <div className="mt-7 border-t border-black/[0.09] pt-6">
+      <div className="flex min-w-0 items-center justify-between gap-4">
+        <span className="shrink-0 text-sm font-semibold">
+          Total paid
+        </span>
 
-                  <span className="font-medium">
-                    {order.shipping_paise >
-                    0
-                      ? formatPrice(
-                          order.shipping_paise,
-                        )
-                      : "Free"}
-                  </span>
-                </div>
+        <span className="min-w-0 shrink text-right text-[1.65rem] font-semibold leading-none tracking-[-0.045em] sm:text-2xl">
+          {formatPrice(order.total_paise)}
+        </span>
+      </div>
+    </div>
 
-                {/* TAX */}
+    {/* PAYMENT STATUS */}
+    <div className="mt-6 flex min-w-0 items-center justify-between gap-4 border border-black/[0.07] bg-[#f7f7f4] px-4 py-3.5">
+      <div className="min-w-0">
+        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-black/35">
+          Payment status
+        </p>
 
-                {order.tax_paise >
-                  0 && (
-                  <div className="flex justify-between gap-4">
-                    <span className="text-black/45">
-                      Tax
-                    </span>
+        <p className="mt-1 text-sm font-semibold">
+          {order.payment_status === "paid"
+            ? "Paid"
+            : order.payment_status}
+        </p>
+      </div>
 
-                    <span className="font-medium">
-                      {formatPrice(
-                        order.tax_paise,
-                      )}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* TOTAL */}
-
-              <div className="mt-7 border-t border-black/[0.09] pt-6">
-                <div className="flex items-end justify-between gap-4">
-                  <span className="text-sm font-semibold">
-                    Total paid
-                  </span>
-
-                  <span className="text-2xl font-semibold tracking-[-0.04em]">
-                    {formatPrice(
-                      order.total_paise,
-                    )}
-                  </span>
-                </div>
-              </div>
-
-              {/* PAYMENT STATUS */}
-
-              <div className="mt-6 flex items-center justify-between border border-black/[0.07] bg-[#f7f7f4] px-4 py-3.5">
-                <div>
-                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-black/35">
-                    Payment status
-                  </p>
-
-                  <p className="mt-1 text-sm font-semibold">
-                    {order.payment_status ===
-                    "paid"
-                      ? "Paid"
-                      : order.payment_status}
-                  </p>
-                </div>
-
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black text-[11px] text-white">
-                  ✓
-                </span>
-              </div>
-            </div>
-          </aside>
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-black text-[11px] text-white">
+        ✓
+      </span>
+    </div>
+  </div>
+</aside>
         </div>
 
         {/* =====================================================

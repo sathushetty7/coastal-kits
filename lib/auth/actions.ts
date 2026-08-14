@@ -10,14 +10,6 @@ import { redirect } from "next/navigation";
  * ---------------------------------------------------------
  * SUPABASE ADMIN CLIENT
  * ---------------------------------------------------------
- *
- * Used for server-side referral validation and creating
- * referral activity.
- *
- * IMPORTANT:
- *
- * SUPABASE_SERVICE_ROLE_KEY must NEVER be exposed to the
- * browser.
  */
 
 function createAdminClient() {
@@ -70,6 +62,22 @@ export async function signIn(
     formData.get("password") ?? "",
   );
 
+  /*
+   * Destination to return to after login.
+   *
+   * Example:
+   *
+   * /account/login?redirect=/checkout
+   *
+   * becomes:
+   *
+   * redirectTo = /checkout
+   */
+
+  const redirectTo = String(
+    formData.get("redirectTo") ?? "/",
+  ).trim();
+
   if (!email) {
     return {
       error:
@@ -83,6 +91,12 @@ export async function signIn(
         "Please enter your password.",
     };
   }
+
+  /*
+   * ---------------------------------------------------------
+   * SIGN IN
+   * ---------------------------------------------------------
+   */
 
   const {
     error,
@@ -103,7 +117,27 @@ export async function signIn(
     };
   }
 
-  redirect("/");
+  /*
+   * ---------------------------------------------------------
+   * SAFE REDIRECT
+   * ---------------------------------------------------------
+   *
+   * Only allow internal paths.
+   *
+   * This prevents a malicious URL such as:
+   *
+   * /account/login?redirect=https://example.com
+   *
+   * from redirecting the customer outside Coastal Kits.
+   */
+
+  const safeRedirect =
+    redirectTo.startsWith("/") &&
+    !redirectTo.startsWith("//")
+      ? redirectTo
+      : "/";
+
+  redirect(safeRedirect);
 }
 
 /*
@@ -142,15 +176,6 @@ export async function signUp(
    * ---------------------------------------------------------
    * Referral ID
    * ---------------------------------------------------------
-   *
-   * Normalize whitespace and capitalization.
-   *
-   * Example:
-   *
-   *   ck123abc
-   *   CK123ABC
-   *
-   * are treated consistently.
    */
 
   const referralCode = String(
@@ -197,9 +222,6 @@ export async function signUp(
    * ---------------------------------------------------------
    * Referral validation
    * ---------------------------------------------------------
-   *
-   * The user is not authenticated yet, so use the
-   * service-role client to validate the referral code.
    */
 
   let referrerUserId:
@@ -295,15 +317,6 @@ export async function signUp(
    * ---------------------------------------------------------
    * CREATE SUPABASE ACCOUNT
    * ---------------------------------------------------------
-   *
-   * Store the referral information inside auth metadata.
-   *
-   * The database trigger:
-   *
-   * create_referral_account_on_signup
-   *
-   * will automatically create the user's referral account
-   * after auth.users is inserted.
    */
 
   const {
@@ -381,49 +394,12 @@ export async function signUp(
    * ---------------------------------------------------------
    * CREATE REFERRAL ACTIVITY
    * ---------------------------------------------------------
-   *
-   * If B signed up using A's referral ID, create a pending
-   * referral activity for A immediately.
-   *
-   * IMPORTANT:
-   *
-   * We use the ADMIN client here because the new user may
-   * not have an authenticated session yet, especially when
-   * email confirmation is enabled.
-   *
-   * The referral account itself is NOT created here.
-   *
-   * It is already created automatically by:
-   *
-   *   create_referral_account_on_signup
-   *
-   * ---------------------------------------------------------
-   *
-   * Example:
-   *
-   * A = referrer
-   * B = newly registered user
-   *
-   * referral_rewards:
-   *
-   * referrer_user_id  = A
-   * referred_user_id  = B
-   * order_id          = NULL
-   * amount_paise      = 0
-   * status            = pending
-   *
-   * This is what makes B appear in A's referral activity.
    */
 
   if (referrerUserId) {
     try {
       const adminSupabase =
         createAdminClient();
-
-      /*
-       * Prevent duplicate signup activity if this code is
-       * ever accidentally executed twice for the same user.
-       */
 
       const {
         data: existingActivity,
@@ -517,8 +493,7 @@ export async function signUp(
       }
     } catch (error) {
       /*
-       * Referral activity failure should NOT prevent the
-       * newly registered user from completing signup.
+       * Referral activity failure should NOT prevent signup.
        */
 
       console.error(
@@ -532,10 +507,6 @@ export async function signUp(
    * ---------------------------------------------------------
    * SUCCESS
    * ---------------------------------------------------------
-   *
-   * Signup page already displays:
-   *
-   * "Check your email."
    */
 
   return {
