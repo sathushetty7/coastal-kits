@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { signUp } from "@/lib/auth/actions";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
-export default function SignupPage() {
+function SignupPageContent() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
@@ -65,17 +65,18 @@ export default function SignupPage() {
     setSuccess(true);
   }
 
+  const redirect = searchParams.get("redirect");
+
   const loginHref = `/account/login${
-    searchParams.get("redirect")
-      ? `?redirect=${encodeURIComponent(
-          searchParams.get("redirect")!,
-        )}`
+    redirect
+      ? `?redirect=${encodeURIComponent(redirect)}`
       : ""
   }`;
 
   return (
     <main className="min-h-screen bg-[#f7f7f4] text-[#111111]">
       <div className="mx-auto grid min-h-screen w-full max-w-[1440px] lg:grid-cols-[0.85fr_1.15fr]">
+
         {/* Brand panel */}
         <section className="relative hidden overflow-hidden bg-[#111111] px-12 py-14 text-white lg:flex lg:min-h-screen lg:flex-col lg:justify-between xl:px-16">
           <div>
@@ -112,12 +113,14 @@ export default function SignupPage() {
           </div>
 
           <div className="pointer-events-none absolute -bottom-32 -right-32 h-80 w-80 rounded-full border border-white/[0.06]" />
+
           <div className="pointer-events-none absolute -bottom-20 -right-20 h-56 w-56 rounded-full border border-white/[0.05]" />
         </section>
 
         {/* Signup area */}
         <section className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-8 sm:py-14 lg:px-12 xl:px-20">
           <div className="w-full max-w-[500px]">
+
             {/* Mobile brand mark */}
             <div className="mb-12 lg:hidden">
               <p className="text-center text-[11px] font-semibold uppercase tracking-[0.34em] text-black/40">
@@ -126,6 +129,7 @@ export default function SignupPage() {
             </div>
 
             <div className="animate-[fadeUp_0.5s_ease-out]">
+
               <div className="max-w-[430px]">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-black/35">
                   Create account
@@ -141,9 +145,11 @@ export default function SignupPage() {
                 </p>
               </div>
 
+              {/* Success */}
               {success ? (
                 <div className="mt-10 border-t border-black/10 pt-8">
                   <div className="rounded-[1.5rem] bg-white p-7 shadow-[0_12px_40px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.04] sm:p-8">
+
                     <div className="flex h-11 w-11 items-center justify-center rounded-full bg-black text-white">
                       <svg
                         viewBox="0 0 24 24"
@@ -179,10 +185,13 @@ export default function SignupPage() {
                   </div>
                 </div>
               ) : (
+
+                /* Signup form */
                 <form
                   action={handleSubmit}
                   className="mt-10 space-y-6 border-t border-black/10 pt-8"
                 >
+
                   {/* Full name */}
                   <div>
                     <label
@@ -333,6 +342,7 @@ export default function SignupPage() {
                     </div>
                   )}
 
+                  {/* Submit */}
                   <button
                     type="submit"
                     className="group relative mt-1 flex h-[56px] w-full items-center justify-center overflow-hidden rounded-full bg-black text-[14px] font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1d1d1d] hover:shadow-[0_10px_24px_rgba(0,0,0,0.14)] focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 active:translate-y-0"
@@ -359,9 +369,11 @@ export default function SignupPage() {
                 </form>
               )}
 
+              {/* Login link */}
               {!success && (
                 <p className="mt-8 text-center text-[13px] text-black/45">
                   Already have an account?{" "}
+
                   <Link
                     href={loginHref}
                     className="font-semibold text-black underline decoration-black/25 underline-offset-4 transition-colors hover:decoration-black"
@@ -400,5 +412,27 @@ export default function SignupPage() {
         }
       `}</style>
     </main>
+  );
+}
+
+/*
+ * Next.js 16 requires useSearchParams() to be inside
+ * a Suspense boundary during production builds.
+ */
+export default function SignupPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#f7f7f4] text-[#111111]">
+          <div className="flex min-h-screen items-center justify-center">
+            <p className="text-sm text-black/40">
+              Loading...
+            </p>
+          </div>
+        </main>
+      }
+    >
+      <SignupPageContent />
+    </Suspense>
   );
 }

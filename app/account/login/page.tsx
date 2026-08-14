@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { signIn } from "@/lib/auth/actions";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
-export default function LoginPage() {
+function LoginPageContent() {
   const [error, setError] = useState("");
   const searchParams = useSearchParams();
 
@@ -24,10 +24,7 @@ export default function LoginPage() {
     const redirectTo =
       searchParams.get("redirect") || "/";
 
-    formData.set(
-      "redirectTo",
-      redirectTo,
-    );
+    formData.set("redirectTo", redirectTo);
 
     const result = await signIn(formData);
 
@@ -35,6 +32,8 @@ export default function LoginPage() {
       setError(result.error);
     }
   }
+
+  const redirect = searchParams.get("redirect");
 
   return (
     <main className="min-h-screen bg-[#f7f7f5] text-[#111]">
@@ -80,6 +79,7 @@ export default function LoginPage() {
         {/* Login panel */}
         <section className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-8 lg:px-12 xl:px-20">
           <div className="w-full max-w-[470px]">
+
             {/* Mobile brand heading */}
             <div className="mb-12 lg:hidden">
               <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-black/40">
@@ -108,6 +108,8 @@ export default function LoginPage() {
 
             {/* Form */}
             <form action={handleSubmit} className="mt-10 space-y-6">
+
+              {/* Email */}
               <div>
                 <label
                   htmlFor="email"
@@ -127,6 +129,7 @@ export default function LoginPage() {
                 />
               </div>
 
+              {/* Password */}
               <div>
                 <div className="mb-2.5 flex items-center justify-between gap-4">
                   <label
@@ -155,6 +158,7 @@ export default function LoginPage() {
                 />
               </div>
 
+              {/* Error */}
               {error && (
                 <div
                   role="alert"
@@ -173,6 +177,7 @@ export default function LoginPage() {
                 </div>
               )}
 
+              {/* Submit */}
               <button
                 type="submit"
                 className="group flex h-[56px] w-full items-center justify-center gap-3 rounded-full bg-black text-sm font-semibold text-white transition-[transform,background-color,box-shadow] duration-200 hover:bg-[#171717] hover:shadow-[0_12px_30px_rgba(0,0,0,0.16)] active:scale-[0.985]"
@@ -192,12 +197,11 @@ export default function LoginPage() {
             <div className="mt-9 border-t border-black/[0.08] pt-7">
               <p className="text-center text-sm text-black/40">
                 Don't have an account?{" "}
+
                 <Link
                   href={`/account/signup${
-                    searchParams.get("redirect")
-                      ? `?redirect=${encodeURIComponent(
-                          searchParams.get("redirect")!,
-                        )}`
+                    redirect
+                      ? `?redirect=${encodeURIComponent(redirect)}`
                       : ""
                   }`}
                   className="font-semibold text-black underline decoration-black/20 underline-offset-4 transition-colors duration-200 hover:decoration-black"
@@ -215,5 +219,27 @@ export default function LoginPage() {
         </section>
       </div>
     </main>
+  );
+}
+
+/*
+ * Next.js requires useSearchParams() to be inside
+ * a Suspense boundary during production builds.
+ */
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#f7f7f5] text-[#111]">
+          <div className="flex min-h-screen items-center justify-center">
+            <p className="text-sm text-black/40">
+              Loading...
+            </p>
+          </div>
+        </main>
+      }
+    >
+      <LoginPageContent />
+    </Suspense>
   );
 }
