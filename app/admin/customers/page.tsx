@@ -3,7 +3,7 @@ export const revalidate = 0;
 
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-
+import { createAdminClient } from "@/lib/supabase/admin";
 type Profile = {
   id: string;
   full_name: string | null;
@@ -73,7 +73,7 @@ function formatDate(date: string) {
 
 export default async function AdminCustomersPage() {
   const supabase = await createClient();
-
+  const adminSupabase = createAdminClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -175,15 +175,15 @@ export default async function AdminCustomersPage() {
    */
   const registeredUsers = customerProfiles.length;
 
-  const {
-    count: anonymousVisitorCount,
-    error: anonymousVisitorsError,
-  } = await supabase
-    .from("anonymous_visitors")
-    .select("*", {
-      count: "exact",
-      head: true,
-    });
+ const {
+  count: anonymousVisitorCount,
+  error: anonymousVisitorsError,
+} = await adminSupabase
+  .from("anonymous_visitors")
+  .select("*", {
+    count: "exact",
+    head: true,
+  });
 
   if (anonymousVisitorsError) {
     console.error(
