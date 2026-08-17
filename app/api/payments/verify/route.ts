@@ -197,44 +197,6 @@ export async function POST(request: Request) {
       );
     }
 
-    console.log(
-      "ORDER FOUND:",
-      {
-        orderId:
-          order.id,
-
-        orderNumber:
-          order.order_number,
-
-        userId:
-          order.user_id,
-
-        paymentStatus:
-          order.payment_status,
-
-        subtotalPaise:
-          order.subtotal_paise,
-
-        discountPaise:
-          order.discount_paise,
-
-        shippingPaise:
-          order.shipping_paise,
-
-        taxPaise:
-          order.tax_paise,
-
-        totalPaise:
-          order.total_paise,
-
-        razorpayOrderId:
-          order.razorpay_order_id,
-
-        seashellDiscountPaise:
-          order.seashell_discount_paise,
-      },
-    );
-
     /*
      * =========================================================
      * 6. OWNERSHIP CHECK
@@ -289,7 +251,22 @@ export async function POST(request: Request) {
 
     /*
      * =========================================================
-     * 8. VERIFY RAZORPAY SIGNATURE
+     * 8. RAZORPAY CLIENT
+     * =========================================================
+     */
+
+    const razorpay =
+      new Razorpay({
+        key_id:
+          keyId,
+
+        key_secret:
+          keySecret,
+      });
+
+    /*
+     * =========================================================
+     * 9. VERIFY RAZORPAY SIGNATURE
      * =========================================================
      */
 
@@ -351,18 +328,14 @@ export async function POST(request: Request) {
 
     /*
      * =========================================================
-     * 9. FETCH RAZORPAY ORDER
+     * 10. FETCH RAZORPAY ORDER
+     * =========================================================
+     *
+     * We do NOT trust the browser's amount.
+     *
+     * We fetch the actual Razorpay order from Razorpay.
      * =========================================================
      */
-
-    const razorpay =
-      new Razorpay({
-        key_id:
-          keyId,
-
-        key_secret:
-          keySecret,
-      });
 
     let razorpayOrder: any;
 
@@ -388,22 +361,88 @@ export async function POST(request: Request) {
 
     /*
      * =========================================================
-     * 10. SERVER-SIDE ORDER TOTAL
+     * 11. LOAD ACTUAL RAZORPAY PAYMENT
      * =========================================================
      *
-     * IMPORTANT:
+     * THIS IS AN IMPORTANT SECURITY CHECK.
      *
-     * The order total already contains:
+     * Signature verification alone is not enough for the
+     * complete payment verification flow.
      *
-     *     Subtotal
-     *     - Coupon discount
-     *     + Admin delivery fee
-     *     + Admin GST
+     * We additionally verify:
      *
-     * We NEVER recalculate those values from the browser here.
-     *
-     * C-Shell discount is the only amount deducted after the
-     * stored order total.
+     *   payment.order_id
+     *   payment.amount
+     *   payment.currency
+     *   payment.status
+     * =========================================================
+     */
+
+    let razorpayPayment: any;
+
+    try {
+      razorpayPayment =
+        await razorpay.payments.fetch(
+          razorpayPaymentId,
+        );
+    } catch (error) {
+      console.error(
+        "RAZORPAY PAYMENT FETCH ERROR:",
+        error,
+      );
+
+      return NextResponse.json(
+        {
+          error:
+            "Unable to verify the Razorpay payment.",
+        },
+        { status: 400 },
+      );
+    }
+
+    if (!razorpayPayment) {
+      return NextResponse.json(
+        {
+          error:
+            "Razorpay payment could not be found.",
+        },
+        { status: 400 },
+      );
+    }
+
+    /*
+     * =========================================================
+     * 12. VERIFY PAYMENT BELONGS TO RAZORPAY ORDER
+     * =========================================================
+     */
+
+    if (
+      razorpayPayment.order_id !==
+      razorpayOrderId
+    ) {
+      console.error(
+        "RAZORPAY PAYMENT ORDER MISMATCH:",
+        {
+          expected:
+            razorpayOrderId,
+
+          received:
+            razorpayPayment.order_id,
+        },
+      );
+
+      return NextResponse.json(
+        {
+          error:
+            "Payment does not belong to this Razorpay order.",
+        },
+        { status: 400 },
+      );
+    }
+
+    /*
+     * =========================================================
+     * 13. SERVER-SIDE ORDER TOTAL
      * =========================================================
      */
 
@@ -429,11 +468,7 @@ export async function POST(request: Request) {
 
     /*
      * =========================================================
-     * 11. READ APPROVED C-SHELL DISCOUNT
-     * =========================================================
-     *
-     * The amount stored on the Razorpay order must match the
-     * amount stored on our own order.
+     * 14. READ APPROVED C-SHELL DISCOUNT
      * =========================================================
      */
 
@@ -509,9 +544,7 @@ export async function POST(request: Request) {
     }
 
     /*
-     * C-Shell discount cannot consume the entire order.
-     *
-     * create-order always leaves at least ₹1 for Razorpay.
+     * C-Shells must never cover the entire order.
      */
 
     if (
@@ -529,7 +562,7 @@ export async function POST(request: Request) {
 
     /*
      * =========================================================
-     * 12. CALCULATE EXPECTED RAZORPAY AMOUNT
+     * 15. CALCULATE EXPECTED FINAL AMOUNT
      * =========================================================
      */
 
@@ -552,59 +585,52 @@ export async function POST(request: Request) {
       );
     }
 
-    const razorpayAmount =
-      Number(
-        razorpayOrder.amount ?? 0,
-      );
-
     const expectedCurrency =
       order.currency ||
       "INR";
 
-    const razorpayCurrency =
+    const razorpayOrderAmount =
+      Number(
+        razorpayOrder.amount ?? 0,
+      );
+
+    const razorpayOrderCurrency =
       razorpayOrder.currency ||
+      "INR";
+
+    const razorpayPaymentAmount =
+      Number(
+        razorpayPayment.amount ?? 0,
+      );
+
+    const razorpayPaymentCurrency =
+      razorpayPayment.currency ||
       "INR";
 
     /*
      * =========================================================
-     * 13. VERIFY AMOUNT + CURRENCY
+     * 16. VERIFY RAZORPAY ORDER AMOUNT
      * =========================================================
      */
 
     if (
-      razorpayAmount !==
+      razorpayOrderAmount !==
         expectedFinalAmount ||
-      razorpayCurrency !==
+      razorpayOrderCurrency !==
         expectedCurrency
     ) {
       console.error(
-        "RAZORPAY AMOUNT/CURRENCY MISMATCH:",
+        "RAZORPAY ORDER AMOUNT/CURRENCY MISMATCH:",
         {
           orderId,
 
-          subtotalPaise:
-            order.subtotal_paise,
-
-          discountPaise:
-            order.discount_paise,
-
-          shippingPaise:
-            order.shipping_paise,
-
-          taxPaise:
-            order.tax_paise,
-
-          originalTotalPaise,
-
-          shellDiscountFromRazorpay,
-
           expectedFinalAmount,
 
-          razorpayAmount,
+          razorpayOrderAmount,
 
           expectedCurrency,
 
-          razorpayCurrency,
+          razorpayOrderCurrency,
         },
       );
 
@@ -617,46 +643,105 @@ export async function POST(request: Request) {
       );
     }
 
+    /*
+     * =========================================================
+     * 17. VERIFY ACTUAL PAYMENT AMOUNT
+     * =========================================================
+     */
+
+    if (
+      razorpayPaymentAmount !==
+        expectedFinalAmount ||
+      razorpayPaymentCurrency !==
+        expectedCurrency
+    ) {
+      console.error(
+        "RAZORPAY PAYMENT AMOUNT/CURRENCY MISMATCH:",
+        {
+          orderId,
+
+          expectedFinalAmount,
+
+          razorpayPaymentAmount,
+
+          expectedCurrency,
+
+          razorpayPaymentCurrency,
+        },
+      );
+
+      return NextResponse.json(
+        {
+          error:
+            "The actual payment amount does not match the order.",
+        },
+        { status: 400 },
+      );
+    }
+
+    /*
+     * =========================================================
+     * 18. VERIFY PAYMENT STATUS
+     * =========================================================
+     *
+     * We only complete the order after Razorpay confirms
+     * that the payment is captured.
+     *
+     * "authorized" is NOT enough.
+     * "failed" is NOT enough.
+     * =========================================================
+     */
+
+    if (
+      razorpayPayment.status !==
+      "captured"
+    ) {
+      console.error(
+        "RAZORPAY PAYMENT NOT CAPTURED:",
+        {
+          paymentId:
+            razorpayPaymentId,
+
+          status:
+            razorpayPayment.status,
+        },
+      );
+
+      return NextResponse.json(
+        {
+          error:
+            razorpayPayment.status ===
+            "authorized"
+              ? "Payment is authorized but has not been captured yet."
+              : "Payment has not been successfully captured.",
+        },
+        { status: 400 },
+      );
+    }
+
     console.log(
-      "PAYMENT AMOUNT VERIFIED:",
+      "RAZORPAY PAYMENT FULLY VERIFIED:",
       {
-        subtotal:
-          Number(
-            order.subtotal_paise ?? 0,
-          ) / 100,
+        paymentId:
+          razorpayPaymentId,
 
-        couponDiscount:
-          Number(
-            order.discount_paise ?? 0,
-          ) / 100,
+        orderId:
+          razorpayOrderId,
 
-        delivery:
-          Number(
-            order.shipping_paise ?? 0,
-          ) / 100,
+        amount:
+          razorpayPaymentAmount,
 
-        gst:
-          Number(
-            order.tax_paise ?? 0,
-          ) / 100,
+        currency:
+          razorpayPaymentCurrency,
 
-        originalTotal:
-          originalTotalPaise / 100,
-
-        shellDiscount:
-          shellDiscountFromRazorpay / 100,
-
-        finalPayment:
-          expectedFinalAmount / 100,
-
-        razorpayAmount:
-          razorpayAmount / 100,
+        status:
+          razorpayPayment.status,
       },
     );
 
     /*
      * =========================================================
-     * 14. LOAD ORDER ITEMS
+     * 19. LOAD ORDER ITEMS
      * =========================================================
      */
 
@@ -751,22 +836,7 @@ export async function POST(request: Request) {
 
     /*
      * =========================================================
-     * 15. COMPLETE PAID ORDER
-     * =========================================================
-     *
-     * This database function handles:
-     *
-     * - order locking
-     * - inventory
-     * - payment completion
-     * - referral detection
-     * - first referred order
-     * - referral probability
-     * - random C-Shell reward
-     * - referral reward record
-     * - referrer balance credit
-     *
-     * Referral reward is NOT calculated here.
+     * 20. COMPLETE PAID ORDER
      * =========================================================
      */
 
@@ -789,14 +859,6 @@ export async function POST(request: Request) {
           p_order_id:
             order.id,
 
-          /*
-           * Kept because the PostgreSQL function still expects
-           * this argument.
-           *
-           * The function is responsible for its own referral
-           * calculation.
-           */
-
           p_referral_reward_paise:
             0,
         },
@@ -812,10 +874,6 @@ export async function POST(request: Request) {
           completionError.message ||
           "";
 
-        /*
-         * STOCK
-         */
-
         if (
           message.includes(
             "INSUFFICIENT_STOCK",
@@ -829,10 +887,6 @@ export async function POST(request: Request) {
             { status: 409 },
           );
         }
-
-        /*
-         * VARIANT
-         */
 
         if (
           message.includes(
@@ -848,10 +902,6 @@ export async function POST(request: Request) {
           );
         }
 
-        /*
-         * QUANTITY
-         */
-
         if (
           message.includes(
             "INVALID_ORDER_ITEM_QUANTITY",
@@ -865,10 +915,6 @@ export async function POST(request: Request) {
             { status: 400 },
           );
         }
-
-        /*
-         * REFERRAL PROBABILITY
-         */
 
         if (
           message.includes(
@@ -890,10 +936,6 @@ export async function POST(request: Request) {
           );
         }
 
-        /*
-         * REFERRER ACCOUNT
-         */
-
         if (
           message.includes(
             "REFERRER_ACCOUNT_NOT_FOUND",
@@ -913,10 +955,6 @@ export async function POST(request: Request) {
           );
         }
 
-        /*
-         * GENERIC
-         */
-
         return NextResponse.json(
           {
             error:
@@ -935,14 +973,6 @@ export async function POST(request: Request) {
         completionResult,
       );
     } else {
-      /*
-       * Already paid.
-       *
-       * Do not execute the completion RPC again.
-       * This prevents duplicate inventory changes and
-       * duplicate referral rewards.
-       */
-
       console.log(
         "ORDER WAS ALREADY PAID:",
         order.id,
@@ -951,7 +981,7 @@ export async function POST(request: Request) {
 
     /*
      * =========================================================
-     * 16. REFERRAL RESULT
+     * 21. REFERRAL RESULT
      * =========================================================
      */
 
@@ -988,14 +1018,7 @@ export async function POST(request: Request) {
 
     /*
      * =========================================================
-     * 17. C-SHELL REDEMPTION
-     * =========================================================
-     *
-     * This is intentionally performed ONLY after payment
-     * verification and order completion.
-     *
-     * The amount is the server-approved amount saved before
-     * Razorpay payment.
+     * 22. C-SHELL REDEMPTION
      * =========================================================
      */
 
@@ -1024,15 +1047,9 @@ export async function POST(request: Request) {
           shellDeductionPaise,
 
           shells:
-            shellDeductionPaise /
-            100,
+            shellDeductionPaise / 100,
         },
       );
-
-      /*
-       * Check whether this order has already consumed
-       * C-Shells.
-       */
 
       const {
         data:
@@ -1070,10 +1087,6 @@ export async function POST(request: Request) {
       } else if (
         existingShellDeduction
       ) {
-        /*
-         * Already redeemed.
-         */
-
         shellsRedeemed =
           true;
 
@@ -1085,10 +1098,6 @@ export async function POST(request: Request) {
             ),
           );
       } else {
-        /*
-         * Load current balance.
-         */
-
         const {
           data: account,
           error:
@@ -1138,7 +1147,6 @@ export async function POST(request: Request) {
               "INSUFFICIENT C-SHELL BALANCE AFTER PAYMENT:",
               {
                 currentBalance,
-
                 shellDeductionPaise,
               },
             );
@@ -1146,13 +1154,6 @@ export async function POST(request: Request) {
             const newBalance =
               currentBalance -
               shellDeductionPaise;
-
-            /*
-             * Optimistic balance update.
-             *
-             * The equality check prevents overwriting a balance
-             * that changed concurrently.
-             */
 
             const {
               data:
@@ -1193,10 +1194,6 @@ export async function POST(request: Request) {
             } else if (
               updatedAccount
             ) {
-              /*
-               * Record redemption.
-               */
-
               const {
                 data:
                   insertedDeduction,
@@ -1231,10 +1228,6 @@ export async function POST(request: Request) {
                   "C-SHELL DEDUCTION RECORD ERROR:",
                   shellDeductionInsertError,
                 );
-
-                /*
-                 * Roll back balance.
-                 */
 
                 await adminSupabase
                   .from(
@@ -1278,7 +1271,7 @@ export async function POST(request: Request) {
 
     /*
      * =========================================================
-     * 18. BUYER C-SHELL REWARD
+     * 23. BUYER C-SHELL REWARD
      * =========================================================
      *
      * 10 C-Shells per product quantity.
@@ -1286,10 +1279,7 @@ export async function POST(request: Request) {
      * 1 jersey = 10 C-Shells
      * 2 jerseys = 20 C-Shells
      *
-     * Existing behavior is preserved:
-     *
-     * Customer does NOT receive this purchase reward when
-     * C-Shells were used on the order.
+     * No purchase reward when C-Shells were used.
      * =========================================================
      */
 
@@ -1306,8 +1296,7 @@ export async function POST(request: Request) {
           ) => {
             const quantity =
               Number(
-                item.quantity ??
-                  0,
+                item.quantity ?? 0,
               );
 
             return Number.isInteger(
@@ -1327,10 +1316,6 @@ export async function POST(request: Request) {
       if (
         buyerRewardPaise > 0
       ) {
-        /*
-         * Idempotency check.
-         */
-
         const {
           data:
             existingShellReward,
@@ -1472,10 +1457,6 @@ export async function POST(request: Request) {
                     shellRewardError,
                   );
 
-                  /*
-                   * Roll back buyer reward balance.
-                   */
-
                   await adminSupabase
                     .from(
                       "referral_accounts",
@@ -1506,7 +1487,7 @@ export async function POST(request: Request) {
 
     /*
      * =========================================================
-     * 19. COUPON REDEMPTION
+     * 24. COUPON REDEMPTION
      * =========================================================
      */
 
@@ -1571,6 +1552,14 @@ export async function POST(request: Request) {
             redemptionError,
           );
         } else {
+          /*
+           * Atomic increment using the database-side
+           * increment RPC is preferable.
+           *
+           * If you do not have the RPC yet, the fallback
+           * below preserves your current behavior.
+           */
+
           const {
             data: coupon,
             error:
@@ -1608,6 +1597,10 @@ export async function POST(request: Request) {
               .eq(
                 "id",
                 order.coupon_id,
+              )
+              .eq(
+                "usage_count",
+                currentUsage,
               );
 
             if (
@@ -1625,7 +1618,7 @@ export async function POST(request: Request) {
 
     /*
      * =========================================================
-     * 20. GET UPDATED ORDER
+     * 25. GET UPDATED ORDER
      * =========================================================
      */
 
@@ -1682,7 +1675,7 @@ export async function POST(request: Request) {
 
     /*
      * =========================================================
-     * 21. FINAL LOG
+     * 26. FINAL LOG
      * =========================================================
      */
 
@@ -1713,7 +1706,10 @@ export async function POST(request: Request) {
           shellDiscountFromRazorpay,
 
         paidAmount:
-          razorpayAmount,
+          razorpayPaymentAmount,
+
+        paymentStatus:
+          razorpayPayment.status,
 
         shellsRedeemed,
 
@@ -1733,7 +1729,7 @@ export async function POST(request: Request) {
 
     /*
      * =========================================================
-     * 22. SUCCESS RESPONSE
+     * 27. SUCCESS RESPONSE
      * =========================================================
      */
 
@@ -1798,19 +1794,16 @@ export async function POST(request: Request) {
         razorpayPaymentId,
 
         amountPaise:
-          razorpayAmount,
-
-        /*
-         * Coastal Kits order total before C-Shells.
-         *
-         * This includes GST + delivery + coupon.
-         */
+          razorpayPaymentAmount,
 
         originalAmountPaise:
           originalTotalPaise,
 
         seashellDiscountPaise:
           shellDiscountFromRazorpay,
+
+        status:
+          razorpayPayment.status,
       },
 
       inventory: {

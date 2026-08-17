@@ -27,9 +27,16 @@ export default function DeleteReviewButton({
 
       await action(reviewId);
     } catch (error) {
-      console.error("Failed to delete review:", error);
+      console.error(
+        "Failed to delete review:",
+        error,
+      );
+
       setDeleting(false);
-      window.alert("Unable to delete this review.");
+
+      window.alert(
+        "Unable to delete this review.",
+      );
     }
   }
 
@@ -38,9 +45,24 @@ export default function DeleteReviewButton({
       type="button"
       onClick={handleDelete}
       disabled={deleting}
-      className="text-xs font-semibold text-red-600 underline underline-offset-4 transition-opacity hover:opacity-60 disabled:cursor-not-allowed disabled:opacity-40"
+      className="
+        text-xs
+        font-semibold
+        underline
+        underline-offset-4
+        text-red-600
+        transition-opacity
+        duration-300
+        hover:opacity-60
+        disabled:cursor-not-allowed
+        disabled:opacity-40
+
+        html.ocean-mode
+      "
     >
-      {deleting ? "Deleting..." : "Delete"}
+      {deleting
+        ? "Deleting..."
+        : "Delete"}
     </button>
   );
 }

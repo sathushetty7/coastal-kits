@@ -5,12 +5,6 @@ import Razorpay from "razorpay";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-type StoreSettings = {
-  shipping_fee_paise?: number;
-  gst_rate?: number;
-  prices_include_gst?: boolean;
-};
-
 export async function POST(request: Request) {
   try {
     console.log(
@@ -141,11 +135,6 @@ export async function POST(request: Request) {
     }
 
     if (!order) {
-      console.error(
-        "ORDER NOT FOUND:",
-        orderId,
-      );
-
       return NextResponse.json(
         {
           error: "Order not found.",
@@ -195,24 +184,7 @@ export async function POST(request: Request) {
 
     /*
      * =========================================================
-     * 7. VALIDATE STORED ORDER TOTAL
-     * =========================================================
-     *
-     * IMPORTANT:
-     *
-     * The checkout/order creation process is responsible for
-     * calculating:
-     *
-     * subtotal
-     * - coupon discount
-     * + delivery
-     * + GST
-     * = order total
-     *
-     * This payment route DOES NOT recalculate that total from
-     * browser data.
-     *
-     * It trusts only the server-created order.
+     * 7. SERVER-SIDE ORDER TOTAL
      * =========================================================
      */
 
@@ -239,11 +211,6 @@ export async function POST(request: Request) {
      * =========================================================
      * 8. C-SHELL VALIDATION
      * =========================================================
-     *
-     * Browser sends only a REQUEST.
-     *
-     * Server decides the approved amount.
-     * =========================================================
      */
 
     let approvedShellDiscountPaise = 0;
@@ -251,10 +218,6 @@ export async function POST(request: Request) {
     if (
       requestedShellDiscountPaise > 0
     ) {
-      /*
-       * C-Shells require a logged-in customer.
-       */
-
       if (
         !order.user_id ||
         !user
@@ -268,10 +231,6 @@ export async function POST(request: Request) {
         );
       }
 
-      /*
-       * Ownership check.
-       */
-
       if (
         order.user_id !== user.id
       ) {
@@ -284,22 +243,13 @@ export async function POST(request: Request) {
         );
       }
 
-      /*
-       * Load current balance.
-       */
-
       const {
         data: referralAccount,
         error: balanceError,
       } = await adminSupabase
         .from("referral_accounts")
-        .select(
-          "balance_paise",
-        )
-        .eq(
-          "user_id",
-          user.id,
-        )
+        .select("balance_paise")
+        .eq("user_id", user.id)
         .maybeSingle();
 
       if (balanceError) {
@@ -319,8 +269,7 @@ export async function POST(request: Request) {
 
       const availableShellBalancePaise =
         Number(
-          referralAccount?.balance_paise ??
-            0,
+          referralAccount?.balance_paise ?? 0,
         );
 
       if (
@@ -339,7 +288,7 @@ export async function POST(request: Request) {
       }
 
       /*
-       * Keep at least ₹1 for Razorpay.
+       * Always leave at least ₹1 for Razorpay.
        */
 
       const maximumUsableShellDiscountPaise =
@@ -392,33 +341,6 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-
-    console.log(
-      "PAYMENT CALCULATION:",
-      {
-        orderId,
-
-        subtotalPaise:
-          order.subtotal_paise,
-
-        couponDiscountPaise:
-          order.discount_paise,
-
-        shippingPaise:
-          order.shipping_paise,
-
-        taxPaise:
-          order.tax_paise,
-
-        originalTotalPaise,
-
-        requestedShellDiscountPaise,
-
-        approvedShellDiscountPaise,
-
-        finalTotalPaise,
-      },
-    );
 
     /*
      * =========================================================
@@ -499,10 +421,6 @@ export async function POST(request: Request) {
             existing.id,
           );
 
-          /*
-           * Keep approved C-Shell amount on the order.
-           */
-
           await adminSupabase
             .from("orders")
             .update({
@@ -529,7 +447,9 @@ export async function POST(request: Request) {
                 existing.id,
 
               amount:
-                existing.amount,
+                Number(
+                  existing.amount,
+                ),
 
               currency:
                 existing.currency,
@@ -589,32 +509,24 @@ export async function POST(request: Request) {
           order_number:
             order.order_number,
 
-          /*
-           * Useful for verification/debugging.
-           */
-
           subtotal_paise:
             String(
-              order.subtotal_paise ??
-                0,
+              order.subtotal_paise ?? 0,
             ),
 
           coupon_discount_paise:
             String(
-              order.discount_paise ??
-                0,
+              order.discount_paise ?? 0,
             ),
 
           shipping_paise:
             String(
-              order.shipping_paise ??
-                0,
+              order.shipping_paise ?? 0,
             ),
 
           tax_paise:
             String(
-              order.tax_paise ??
-                0,
+              order.tax_paise ?? 0,
             ),
 
           original_total_paise:
@@ -697,17 +609,6 @@ export async function POST(request: Request) {
     if (
       !updatedPaymentOrder
     ) {
-      console.error(
-        "RAZORPAY ORDER ID WAS NOT SAVED:",
-        {
-          orderId:
-            order.id,
-
-          razorpayOrderId:
-            razorpayOrder.id,
-        },
-      );
-
       return NextResponse.json(
         {
           error:
@@ -719,7 +620,7 @@ export async function POST(request: Request) {
 
     /*
      * =========================================================
-     * 14. RETURN PAYMENT DATA
+     * 14. RESPONSE
      * =========================================================
      */
 
@@ -731,7 +632,9 @@ export async function POST(request: Request) {
           razorpayOrder.id,
 
         amount:
-          razorpayOrder.amount,
+          Number(
+            razorpayOrder.amount,
+          ),
 
         currency:
           razorpayOrder.currency,
@@ -744,23 +647,10 @@ export async function POST(request: Request) {
         orderNumber:
           order.order_number,
 
-        /*
-         * This is the amount actually going to Razorpay.
-         */
-
         totalPaise:
           finalTotalPaise,
 
-        /*
-         * This is the Coastal Kits order total before
-         * C-Shell redemption.
-         */
-
         originalTotalPaise,
-
-        /*
-         * C-Shell discount approved by the server.
-         */
 
         seashellDiscountPaise:
           approvedShellDiscountPaise,

@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* =========================================================
+   COASTAL KITS — BASE THEME
+   ========================================================= */
+
 :root {
   --background: #ffffff;
   --foreground: #111111;
@@ -22,6 +26,10 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* =========================================================
+   GLOBAL RESET
+   ========================================================= */
+
 * {
   box-sizing: border-box;
 }
@@ -34,7 +42,9 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
+
   font-family: Arial, Helvetica, sans-serif;
+
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -56,6 +66,11 @@ img {
   background: #111111;
   color: #ffffff;
 }
+
+/* =========================================================
+   CHECKMARK ANIMATION
+   ========================================================= */
+
 @keyframes checkmark {
   0% {
     stroke-dasharray: 0 100;
@@ -71,5 +86,2633 @@ img {
     stroke-dasharray: 100 0;
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+/* =========================================================
+   =========================================================
+   COASTAL KITS — OCEAN MODE
+   =========================================================
+   ========================================================= */
+
+/* =========================================================
+   OCEAN VARIABLES
+   ========================================================= */
+
+html.ocean-mode {
+  --ocean-bg: #03151d;
+  --ocean-bg-deep: #021017;
+
+  --ocean-surface: #06232e;
+  --ocean-surface-2: #082c38;
+  --ocean-surface-3: #0b3541;
+
+  --ocean-glass: rgba(5, 29, 38, 0.86);
+  --ocean-glass-soft: rgba(7, 38, 48, 0.72);
+
+  --ocean-border: rgba(133, 231, 239, 0.14);
+  --ocean-border-soft: rgba(133, 231, 239, 0.08);
+
+  --ocean-text: #effcff;
+  --ocean-text-secondary: #b9dce1;
+  --ocean-text-muted: #79a5ad;
+  --ocean-text-faint: #557c84;
+
+  --ocean-cyan: #61e1e9;
+  --ocean-aqua: #8cecf1;
+  --ocean-deep-cyan: #1ab9c9;
+
+  --ocean-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.28);
+
+  color-scheme: dark;
+}
+
+/* =========================================================
+   OCEAN BODY
+   ========================================================= */
+
+html.ocean-mode body {
+  position: relative;
+
+  background:
+    radial-gradient(
+      circle at 8% 8%,
+      rgba(45, 204, 219, 0.12),
+      transparent 26%
+    ),
+    radial-gradient(
+      circle at 92% 18%,
+      rgba(16, 135, 156, 0.13),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 50% 100%,
+      rgba(0, 110, 135, 0.10),
+      transparent 38%
+    ),
+    linear-gradient(
+      145deg,
+      #021017 0%,
+      #031a24 45%,
+      #041e28 72%,
+      #021319 100%
+    ) !important;
+
+  color: var(--ocean-text);
+
+  transition:
+    background 700ms ease,
+    color 450ms ease;
+}
+
+/* =========================================================
+   OCEAN ATMOSPHERE
+   ========================================================= */
+
+html.ocean-mode body::before {
+  content: "";
+
+  position: fixed;
+  inset: 0;
+
+  z-index: -2;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 18% 18%,
+      rgba(73, 226, 236, 0.07),
+      transparent 32%
+    ),
+    radial-gradient(
+      ellipse at 82% 68%,
+      rgba(0, 169, 193, 0.055),
+      transparent 36%
+    );
+
+  animation:
+    ocean-breathe 14s ease-in-out infinite alternate;
+}
+
+/* =========================================================
+   SUBTLE WATER CAUSTICS
+   ========================================================= */
+
+html.ocean-mode body::after {
+  content: "";
+
+  position: fixed;
+  inset: -55%;
+
+  z-index: -1;
+  pointer-events: none;
+
+  opacity: 0.028;
+
+  background:
+    repeating-linear-gradient(
+      115deg,
+      transparent 0,
+      transparent 75px,
+      rgba(119, 238, 244, 0.20) 96px,
+      transparent 122px,
+      transparent 195px
+    );
+
+  transform: rotate(-7deg);
+
+  animation:
+    ocean-caustics 24s linear infinite;
+}
+
+/* =========================================================
+   GLOBAL OCEAN TRANSITIONS
+   ========================================================= */
+
+html.ocean-mode body,
+html.ocean-mode header,
+html.ocean-mode main,
+html.ocean-mode section,
+html.ocean-mode article,
+html.ocean-mode aside,
+html.ocean-mode footer,
+html.ocean-mode form,
+html.ocean-mode input,
+html.ocean-mode textarea,
+html.ocean-mode select,
+html.ocean-mode button {
+  transition:
+    background-color 400ms ease,
+    border-color 400ms ease,
+    color 300ms ease,
+    box-shadow 400ms ease;
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+html.ocean-mode header {
+  background:
+    rgba(2, 18, 25, 0.88) !important;
+
+  border-color:
+    rgba(133, 231, 239, 0.10) !important;
+
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.14);
+
+  backdrop-filter:
+    blur(24px);
+
+  -webkit-backdrop-filter:
+    blur(24px);
+}
+
+/*
+ * Navbar text
+ */
+
+html.ocean-mode header .text-black {
+  color:
+    var(--ocean-text) !important;
+}
+
+html.ocean-mode header .text-black\/75 {
+  color:
+    rgba(239, 252, 255, 0.78) !important;
+}
+
+html.ocean-mode header .text-black\/65 {
+  color:
+    rgba(220, 246, 249, 0.68) !important;
+}
+
+html.ocean-mode header .text-black\/55 {
+  color:
+    rgba(204, 237, 241, 0.62) !important;
+}
+
+html.ocean-mode header .text-black\/40 {
+  color:
+    rgba(171, 215, 221, 0.48) !important;
+}
+
+html.ocean-mode header .text-black\/35 {
+  color:
+    rgba(171, 215, 221, 0.42) !important;
+}
+
+html.ocean-mode header .text-black\/30 {
+  color:
+    rgba(171, 215, 221, 0.36) !important;
+}
+
+html.ocean-mode header .text-black\/25 {
+  color:
+    rgba(171, 215, 221, 0.30) !important;
+}
+
+/* =========================================================
+   ANNOUNCEMENT BAR
+   ========================================================= */
+
+html.ocean-mode
+  header ~ *,
+html.ocean-mode
+  body > div:first-child {
+  --announcement-ocean: #63dce4;
+}
+
+/* =========================================================
+   DARK BACKGROUNDS
+   ========================================================= */
+
+/*
+ * Don't turn black into bright cyan.
+ * Black becomes a deeper ocean surface instead.
+ */
+
+html.ocean-mode .bg-black {
+  background:
+    #061f29 !important;
+
+  color:
+    var(--ocean-text) !important;
+}
+
+html.ocean-mode .bg-\[\#111111\] {
+  background:
+    #061f29 !important;
+
+  color:
+    var(--ocean-text) !important;
+}
+
+/* =========================================================
+   WHITE SURFACES
+   ========================================================= */
+
+/*
+ * White UI surfaces become controlled ocean surfaces.
+ */
+
+html.ocean-mode .bg-white {
+  background-color:
+    var(--ocean-surface) !important;
+}
+
+/* Common light surfaces */
+
+html.ocean-mode .bg-\[\#fafaf8\],
+html.ocean-mode .bg-\[\#FAFAF8\],
+html.ocean-mode .bg-\[\#fafaf9\],
+html.ocean-mode .bg-\[\#FAFAF9\],
+html.ocean-mode .bg-\[\#f7f7f5\],
+html.ocean-mode .bg-\[\#F7F7F5\],
+html.ocean-mode .bg-\[\#f5f5f2\],
+html.ocean-mode .bg-\[\#F5F5F2\],
+html.ocean-mode .bg-\[\#f4f4f1\],
+html.ocean-mode .bg-\[\#F4F4F1\],
+html.ocean-mode .bg-\[\#f3f3f0\],
+html.ocean-mode .bg-\[\#F3F3F0\] {
+  background-color:
+    var(--ocean-surface-2) !important;
+}
+
+/* Slightly brighter UI */
+
+html.ocean-mode .bg-\[\#fbfbf8\],
+html.ocean-mode .bg-\[\#FBFBF8\],
+html.ocean-mode .bg-\[\#fcfcfb\],
+html.ocean-mode .bg-\[\#FCFCFB\] {
+  background-color:
+    var(--ocean-surface-2) !important;
+}
+
+/* =========================================================
+   TEXT SYSTEM
+   ========================================================= */
+
+/*
+ * IMPORTANT:
+ *
+ * We intentionally DO NOT have:
+ *
+ * html.ocean-mode .text-black {
+ *   color: white !important;
+ * }
+ *
+ * That was causing the previous broken appearance.
+ */
+
+html.ocean-mode body {
+  color:
+    var(--ocean-text);
+}
+
+/*
+ * Text directly on ocean surfaces.
+ */
+
+html.ocean-mode
+  .bg-white
+  .text-black,
+
+html.ocean-mode
+  .bg-\[\#fafaf8\]
+  .text-black,
+
+html.ocean-mode
+  .bg-\[\#FAFAF8\]
+  .text-black,
+
+html.ocean-mode
+  .bg-\[\#f7f7f5\]
+  .text-black,
+
+html.ocean-mode
+  .bg-\[\#F7F7F5\]
+  .text-black {
+  color:
+    var(--ocean-text) !important;
+}
+
+/* =========================================================
+   TEXT OPACITY CLASSES
+   ========================================================= */
+
+html.ocean-mode .text-black\/90 {
+  color:
+    rgba(239, 252, 255, 0.92) !important;
+}
+
+html.ocean-mode .text-black\/80 {
+  color:
+    rgba(239, 252, 255, 0.84) !important;
+}
+
+html.ocean-mode .text-black\/75 {
+  color:
+    rgba(239, 252, 255, 0.78) !important;
+}
+
+html.ocean-mode .text-black\/70 {
+  color:
+    rgba(225, 247, 250, 0.72) !important;
+}
+
+html.ocean-mode .text-black\/65 {
+  color:
+    rgba(218, 244, 247, 0.68) !important;
+}
+
+html.ocean-mode .text-black\/60 {
+  color:
+    rgba(211, 241, 244, 0.62) !important;
+}
+
+html.ocean-mode .text-black\/55 {
+  color:
+    rgba(204, 237, 241, 0.62) !important;
+}
+
+html.ocean-mode .text-black\/50 {
+  color:
+    rgba(195, 231, 235, 0.56) !important;
+}
+
+html.ocean-mode .text-black\/45 {
+  color:
+    rgba(185, 222, 227, 0.50) !important;
+}
+
+html.ocean-mode .text-black\/40 {
+  color:
+    rgba(174, 215, 221, 0.46) !important;
+}
+
+html.ocean-mode .text-black\/35 {
+  color:
+    rgba(165, 207, 214, 0.40) !important;
+}
+
+html.ocean-mode .text-black\/30 {
+  color:
+    rgba(158, 202, 209, 0.35) !important;
+}
+
+html.ocean-mode .text-black\/25 {
+  color:
+    rgba(150, 195, 203, 0.30) !important;
+}
+
+html.ocean-mode .text-black\/20 {
+  color:
+    rgba(145, 190, 198, 0.25) !important;
+}
+
+html.ocean-mode .text-black\/10 {
+  color:
+    rgba(145, 190, 198, 0.15) !important;
+}
+
+/* =========================================================
+   BORDERS
+   ========================================================= */
+
+html.ocean-mode
+  [class*="border-black"] {
+  border-color:
+    rgba(133, 231, 239, 0.10) !important;
+}
+
+/* =========================================================
+   INPUTS
+   ========================================================= */
+
+html.ocean-mode input,
+html.ocean-mode textarea,
+html.ocean-mode select {
+  background-color:
+    #062630 !important;
+
+  color:
+    var(--ocean-text) !important;
+
+  border-color:
+    rgba(133, 231, 239, 0.13) !important;
+}
+
+html.ocean-mode input::placeholder,
+html.ocean-mode textarea::placeholder,
+html.ocean-mode select::placeholder {
+  color:
+    rgba(171, 215, 221, 0.32) !important;
+}
+
+html.ocean-mode input:focus,
+html.ocean-mode textarea:focus,
+html.ocean-mode select:focus {
+  border-color:
+    rgba(97, 225, 233, 0.55) !important;
+
+  box-shadow:
+    0 0 0 4px rgba(50, 214, 225, 0.08) !important;
+}
+
+/* =========================================================
+   SEARCH / DROPDOWNS
+   ========================================================= */
+
+html.ocean-mode
+  [class*="shadow-\[0_24px_70px"] {
+  box-shadow:
+    0 25px 80px rgba(0, 0, 0, 0.42) !important;
+}
+
+/* =========================================================
+   CARDS
+   ========================================================= */
+
+html.ocean-mode
+  .rounded-\[18px\],
+html.ocean-mode
+  .rounded-\[20px\],
+html.ocean-mode
+  .rounded-\[22px\],
+html.ocean-mode
+  .rounded-\[24px\],
+html.ocean-mode
+  .rounded-\[28px\] {
+  box-shadow:
+    0 18px 55px rgba(0, 0, 0, 0.18);
+}
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+
+html.ocean-mode button {
+  border-color:
+    rgba(133, 231, 239, 0.10);
+}
+
+/*
+ * Primary black buttons become aqua.
+ */
+
+html.ocean-mode button.bg-black,
+html.ocean-mode a.bg-black,
+html.ocean-mode button.bg-\[\#111111\],
+html.ocean-mode a.bg-\[\#111111\] {
+  background:
+    linear-gradient(
+      135deg,
+      #9af0f3 0%,
+      #63dce4 50%,
+      #45cad5 100%
+    ) !important;
+
+  color:
+    #032027 !important;
+
+  border-color:
+    transparent !important;
+
+  box-shadow:
+    0 12px 35px rgba(48, 212, 224, 0.15);
+}
+
+html.ocean-mode
+  button.bg-black:hover,
+html.ocean-mode
+  a.bg-black:hover,
+html.ocean-mode
+  button.bg-\[\#111111\]:hover,
+html.ocean-mode
+  a.bg-\[\#111111\]:hover {
+  box-shadow:
+    0 16px 42px rgba(48, 212, 224, 0.22);
+}
+
+/* =========================================================
+   AQUA ACCENTS
+   ========================================================= */
+
+html.ocean-mode
+  .bg-\[\#61e1e9\],
+html.ocean-mode
+  .bg-\[\#28d8e6\] {
+  background:
+    var(--ocean-cyan) !important;
+
+  color:
+    #032027 !important;
+}
+
+/* =========================================================
+   PRODUCT IMAGE AREAS
+   ========================================================= */
+
+/*
+ * Product photography should NOT be inverted.
+ */
+
+html.ocean-mode
+  img:not([src*="logo"]):not([src*="seashell"]) {
+  filter:
+    saturate(1.03)
+    contrast(1.01);
+}
+
+/*
+ * Keep image containers slightly separated
+ * from the dark ocean background.
+ */
+
+html.ocean-mode
+  [class*="overflow-hidden"] img {
+  transition:
+    transform 700ms ease,
+    filter 500ms ease;
+}
+
+/* =========================================================
+   LINKS
+   ========================================================= */
+
+html.ocean-mode a {
+  text-decoration-color:
+    rgba(121, 237, 242, 0.40);
+}
+
+/* =========================================================
+   MOBILE MENU
+   ========================================================= */
+
+html.ocean-mode
+  .border-t.border-black\/\[0\.07\] {
+  border-color:
+    rgba(133, 231, 239, 0.09) !important;
+}
+
+/* =========================================================
+   OCEAN TOGGLE
+   ========================================================= */
+
+.ocean-toggle {
+  position: relative;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  height: 38px;
+
+  padding:
+    4px 11px 4px 5px;
+
+  border:
+    1px solid rgba(0, 0, 0, 0.08);
+
+  border-radius: 999px;
+
+  background:
+    rgba(255, 255, 255, 0.86);
+
+  color:
+    rgba(0, 0, 0, 0.65);
+
+  cursor: pointer;
+
+  backdrop-filter:
+    blur(14px);
+
+  -webkit-backdrop-filter:
+    blur(14px);
+
+  transition:
+    all 450ms
+    cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ocean-toggle:hover {
+  transform:
+    translateY(-1px);
+
+  border-color:
+    rgba(0, 0, 0, 0.14);
+
+  box-shadow:
+    0 8px 25px rgba(0, 0, 0, 0.07);
+}
+
+/* =========================================================
+   TOGGLE TRACK
+   ========================================================= */
+
+.ocean-toggle-track {
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  width: 28px;
+  height: 28px;
+
+  padding: 4px;
+
+  border-radius: 999px;
+
+  background:
+    #edf3f3;
+
+  overflow: hidden;
+}
+
+.ocean-toggle-icon {
+  position: relative;
+
+  z-index: 2;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 20px;
+  height: 20px;
+
+  transition:
+    color 350ms ease,
+    opacity 350ms ease;
+}
+
+.ocean-toggle-sun {
+  color:
+    #b87900;
+}
+
+.ocean-toggle-wave {
+  position: absolute;
+
+  right: 4px;
+
+  color:
+    #18aebe;
+
+  opacity:
+    0;
+}
+
+.ocean-toggle-knob {
+  position: absolute;
+
+  left: 4px;
+  top: 4px;
+
+  width: 20px;
+  height: 20px;
+
+  border-radius: 50%;
+
+  background:
+    #ffffff;
+
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.13);
+
+  transition:
+    transform 450ms
+      cubic-bezier(0.22, 1, 0.36, 1),
+    background 350ms ease;
+}
+
+.ocean-toggle-label {
+  font-size: 9px;
+
+  font-weight: 700;
+
+  letter-spacing:
+    0.18em;
+
+  line-height: 1;
+
+  white-space: nowrap;
+
+  transition:
+    color 350ms ease;
+}
+
+/* =========================================================
+   ACTIVE OCEAN TOGGLE
+   ========================================================= */
+
+.ocean-toggle-active {
+  background:
+    rgba(5, 39, 49, 0.94);
+
+  border-color:
+    rgba(101, 229, 237, 0.20);
+
+  color:
+    #a9f3f6;
+
+  box-shadow:
+    0 8px 30px rgba(0, 165, 185, 0.12);
+}
+
+.ocean-toggle-active
+  .ocean-toggle-track {
+  background:
+    #0a4655;
+}
+
+.ocean-toggle-active
+  .ocean-toggle-knob {
+  transform:
+    translateX(0);
+
+  background:
+    #8deff3;
+}
+
+.ocean-toggle-active
+  .ocean-toggle-sun {
+  opacity:
+    0;
+}
+
+.ocean-toggle-active
+  .ocean-toggle-wave {
+  opacity:
+    1;
+}
+
+/* =========================================================
+   SCROLLBAR
+   ========================================================= */
+
+html.ocean-mode {
+  scrollbar-color:
+    #277e8c
+    #03151d;
+}
+
+html.ocean-mode::-webkit-scrollbar {
+  width: 10px;
+}
+
+html.ocean-mode::-webkit-scrollbar-track {
+  background:
+    #03151d;
+}
+
+html.ocean-mode::-webkit-scrollbar-thumb {
+  background:
+    linear-gradient(
+      180deg,
+      #318e9b,
+      #145663
+    );
+
+  border-radius:
+    999px;
+
+  border:
+    2px solid #03151d;
+}
+
+html.ocean-mode::-webkit-scrollbar-thumb:hover {
+  background:
+    linear-gradient(
+      180deg,
+      #48aeb8,
+      #1c6977
+    );
+}
+
+/* =========================================================
+   SELECTION
+   ========================================================= */
+
+html.ocean-mode ::selection {
+  background:
+    rgba(74, 221, 231, 0.32);
+
+  color:
+    #f2ffff;
+}
+
+/* =========================================================
+   OCEAN ANIMATIONS
+   ========================================================= */
+
+@keyframes ocean-breathe {
+  0% {
+    transform:
+      scale(1);
+  }
+
+  100% {
+    transform:
+      scale(1.07);
+  }
+}
+
+@keyframes ocean-caustics {
+  0% {
+    transform:
+      translate3d(-3%, -2%, 0)
+      rotate(-7deg);
+  }
+
+  50% {
+    transform:
+      translate3d(3%, 2%, 0)
+      rotate(-7deg);
+  }
+
+  100% {
+    transform:
+      translate3d(-3%, -2%, 0)
+      rotate(-7deg);
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  html.ocean-mode body::before,
+  html.ocean-mode body::after {
+    animation: none;
+  }
+
+  html.ocean-mode body,
+  html.ocean-mode header,
+  html.ocean-mode main,
+  html.ocean-mode section,
+  html.ocean-mode article,
+  html.ocean-mode aside,
+  html.ocean-mode footer,
+  html.ocean-mode button,
+  html.ocean-mode input,
+  html.ocean-mode textarea,
+  html.ocean-mode select,
+  .ocean-toggle,
+  .ocean-toggle-knob {
+    transition: none !important;
+  }
+}
+
+/* =========================================================
+   MOBILE OCEAN TOGGLE
+   ========================================================= */
+
+@media (max-width: 640px) {
+  .ocean-toggle {
+    height: 34px;
+
+    padding:
+      3px 9px 3px 4px;
+
+    gap: 6px;
+  }
+
+  .ocean-toggle-track {
+    width: 26px;
+    height: 26px;
+  }
+
+  .ocean-toggle-knob {
+    width: 18px;
+    height: 18px;
+
+    left: 4px;
+    top: 4px;
+  }
+
+  .ocean-toggle-label {
+    font-size: 8px;
+  }
+}
+/* =========================================================
+   OCEAN MODE — HERO IMAGE CONTRAST
+   ========================================================= */
+
+/*
+ * The Ocean theme needs a darker reading zone behind
+ * the hero typography while preserving the photography.
+ *
+ * This intentionally only affects Ocean Mode.
+ */
+
+/* Main hero atmosphere */
+html.ocean-mode .hero,
+html.ocean-mode [class*="hero"] {
+  position: relative;
+}
+
+/*
+ * Dark ocean reading gradient.
+ *
+ * Strongest on the left where the typography normally sits,
+ * then gradually disappears toward the photography.
+ */
+html.ocean-mode .hero::before,
+html.ocean-mode [class*="hero"]::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  z-index: 1;
+
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(2, 17, 24, 0.94) 0%,
+      rgba(3, 27, 36, 0.88) 22%,
+      rgba(4, 34, 43, 0.62) 42%,
+      rgba(4, 34, 43, 0.24) 62%,
+      rgba(4, 30, 38, 0.04) 82%,
+      transparent 100%
+    );
+}
+
+/*
+ * Additional vertical gradient.
+ *
+ * This prevents the lower part of the image from competing
+ * with the CTA and sport navigation.
+ */
+html.ocean-mode .hero::after,
+html.ocean-mode [class*="hero"]::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  z-index: 2;
+
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(2, 15, 21, 0.18) 0%,
+      transparent 35%,
+      transparent 65%,
+      rgba(2, 18, 25, 0.48) 100%
+    );
+}
+
+/*
+ * Keep hero content above both overlays.
+ */
+
+html.ocean-mode .hero > *,
+html.ocean-mode [class*="hero"] > * {
+  position: relative;
+  z-index: 3;
+}
+
+/* =========================================================
+   HERO TYPOGRAPHY
+   ========================================================= */
+
+html.ocean-mode .hero h1,
+html.ocean-mode [class*="hero"] h1 {
+  color:
+    #f2fdff !important;
+
+  text-shadow:
+    0 2px 25px rgba(0, 0, 0, 0.28);
+}
+
+html.ocean-mode .hero p,
+html.ocean-mode [class*="hero"] p {
+  color:
+    rgba(225, 248, 250, 0.78) !important;
+
+  text-shadow:
+    0 1px 14px rgba(0, 0, 0, 0.22);
+}
+
+/*
+ * Small eyebrow / label.
+ */
+
+html.ocean-mode .hero
+  [class*="tracking"],
+html.ocean-mode [class*="hero"]
+  [class*="tracking"] {
+  color:
+    rgba(157, 232, 238, 0.78) !important;
+}
+
+/* =========================================================
+   HERO CTA
+   ========================================================= */
+
+html.ocean-mode .hero a,
+html.ocean-mode [class*="hero"] a {
+  position: relative;
+  z-index: 4;
+}
+
+/*
+ * Primary CTA.
+ */
+
+html.ocean-mode .hero
+  a.bg-black,
+html.ocean-mode [class*="hero"]
+  a.bg-black {
+  background:
+    linear-gradient(
+      135deg,
+      #a0f2f4 0%,
+      #5fdee6 55%,
+      #3fc8d3 100%
+    ) !important;
+
+  color:
+    #032027 !important;
+
+  box-shadow:
+    0 14px 38px
+    rgba(34, 203, 218, 0.22);
+}
+
+/*
+ * Secondary CTA.
+ */
+
+html.ocean-mode .hero
+  a:not(.bg-black),
+html.ocean-mode [class*="hero"]
+  a:not(.bg-black) {
+  border-color:
+    rgba(145, 232, 238, 0.28) !important;
+
+  color:
+    rgba(239, 252, 255, 0.88) !important;
+
+  background:
+    rgba(5, 31, 40, 0.28);
+
+  backdrop-filter:
+    blur(8px);
+
+  -webkit-backdrop-filter:
+    blur(8px);
+}
+
+/* =========================================================
+   HERO IMAGE
+   ========================================================= */
+
+/*
+ * Slightly deepen the photography without making it muddy.
+ */
+
+html.ocean-mode .hero img,
+html.ocean-mode [class*="hero"] img {
+  filter:
+    saturate(0.92)
+    contrast(1.04)
+    brightness(0.88);
+}
+
+/*
+ * Don't apply the image filter to the Coastal Kits logo
+ * if it happens to live inside the hero.
+ */
+
+html.ocean-mode .hero img[src*="logo"],
+html.ocean-mode [class*="hero"] img[src*="logo"] {
+  filter: none;
+}
+
+/* =========================================================
+   HERO MOBILE
+   ========================================================= */
+
+@media (max-width: 768px) {
+  html.ocean-mode .hero::before,
+  html.ocean-mode [class*="hero"]::before {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(2, 17, 24, 0.78) 0%,
+        rgba(3, 27, 36, 0.68) 42%,
+        rgba(3, 27, 36, 0.30) 72%,
+        rgba(2, 18, 25, 0.72) 100%
+      );
+  }
+
+  html.ocean-mode .hero img,
+  html.ocean-mode [class*="hero"] img {
+    filter:
+      saturate(0.90)
+      contrast(1.04)
+      brightness(0.82);
+  }
+}
+/* =========================================================
+   COASTAL KITS
+   OCEAN MODE — HERO SYSTEM
+   ========================================================= */
+
+/*
+ * IMPORTANT:
+ * Everything below only activates when:
+ *
+ * html.ocean-mode
+ *
+ * is present.
+ *
+ * Light Mode remains completely unchanged.
+ */
+
+
+/* =========================================================
+   HERO BASE
+   ========================================================= */
+
+html.ocean-mode [data-ocean-hero] {
+  background:
+    linear-gradient(
+      135deg,
+      #03151d 0%,
+      #05232d 48%,
+      #062b35 100%
+    ) !important;
+
+  border-color:
+    rgba(137, 232, 242, 0.10) !important;
+}
+
+
+/* =========================================================
+   REMOVE THE WHITE LIGHT-MODE OVERLAY
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-hero-light-overlay] {
+  display: none !important;
+}
+
+
+/* =========================================================
+   OCEAN READABILITY OVERLAY
+   ========================================================= */
+
+/*
+ * This is the most important part.
+ *
+ * Darkest behind the text.
+ * Gradually becomes transparent toward the sports image.
+ */
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-ocean-hero-overlay] {
+  z-index: 2;
+
+  background:
+    linear-gradient(
+      90deg,
+
+      rgba(2, 15, 22, 0.96) 0%,
+
+      rgba(3, 24, 32, 0.93) 18%,
+
+      rgba(4, 34, 43, 0.82) 35%,
+
+      rgba(5, 38, 47, 0.58) 50%,
+
+      rgba(5, 38, 47, 0.28) 66%,
+
+      rgba(5, 38, 47, 0.08) 82%,
+
+      rgba(5, 38, 47, 0) 100%
+    );
+
+  transition:
+    opacity 500ms ease,
+    background 700ms ease;
+}
+
+
+/* =========================================================
+   SECONDARY VERTICAL DEPTH
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-ocean-hero-overlay]::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(1, 13, 19, 0.12) 0%,
+      transparent 35%,
+      transparent 65%,
+      rgba(1, 13, 19, 0.42) 100%
+    );
+}
+
+
+/* =========================================================
+   HERO IMAGE ATMOSPHERE
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-hero]::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  z-index: 1;
+
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      circle at 78% 48%,
+      rgba(60, 220, 231, 0.10),
+      transparent 32%
+    );
+
+  mix-blend-mode: screen;
+
+  opacity: 0.75;
+}
+
+
+/* =========================================================
+   HERO CONTENT
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-ocean-hero-content] {
+  z-index: 10;
+}
+
+
+/* =========================================================
+   HEADING
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-hero-heading] {
+  color:
+    #effdff !important;
+
+  text-shadow:
+    0 3px 35px rgba(0, 0, 0, 0.35);
+}
+
+
+/*
+ * "a story." is intentionally a slightly darker aqua
+ * instead of disappearing into the background.
+ */
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-hero-heading-muted] {
+  color:
+    rgba(129, 231, 239, 0.58) !important;
+
+  text-shadow:
+    0 3px 30px rgba(0, 0, 0, 0.25);
+}
+
+
+/* =========================================================
+   EYEBROW
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-hero-eyebrow] {
+  color:
+    rgba(157, 231, 237, 0.78) !important;
+}
+
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-hero-line] {
+  background:
+    rgba(104, 226, 235, 0.55) !important;
+}
+
+
+/* =========================================================
+   DESCRIPTION
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-hero-description] {
+  color:
+    rgba(222, 247, 250, 0.76) !important;
+
+  text-shadow:
+    0 2px 18px rgba(0, 0, 0, 0.25);
+}
+
+
+/* =========================================================
+   PRIMARY BUTTON
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-hero-primary] {
+  background:
+    linear-gradient(
+      135deg,
+      #a8f5f7 0%,
+      #72e4ea 45%,
+      #43ced8 100%
+    ) !important;
+
+  color:
+    #032027 !important;
+
+  border:
+    1px solid rgba(178, 249, 251, 0.35);
+
+  box-shadow:
+    0 12px 38px
+    rgba(38, 207, 220, 0.20);
+}
+
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-hero-primary]:hover {
+  box-shadow:
+    0 16px 45px
+    rgba(38, 207, 220, 0.30);
+}
+
+
+/* =========================================================
+   SECONDARY BUTTON
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-hero-secondary] {
+  color:
+    rgba(236, 252, 254, 0.90) !important;
+
+  border-color:
+    rgba(137, 232, 242, 0.24) !important;
+
+  background:
+    rgba(5, 31, 40, 0.30);
+
+  backdrop-filter:
+    blur(10px);
+
+  -webkit-backdrop-filter:
+    blur(10px);
+}
+
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-hero-secondary]:hover {
+  color:
+    #032027 !important;
+
+  background:
+    #9deff2 !important;
+
+  border-color:
+    #9deff2 !important;
+}
+
+
+/* =========================================================
+   BOTTOM METADATA
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-hero-metadata] {
+  border-color:
+    rgba(137, 232, 242, 0.14) !important;
+}
+
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-hero-metadata] p {
+  color:
+    rgba(167, 229, 235, 0.55) !important;
+}
+
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-hero-metadata]
+  span {
+  background:
+    rgba(116, 223, 232, 0.45) !important;
+}
+
+
+/* =========================================================
+   CIRCLES
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-hero-circle] {
+  border-color:
+    rgba(110, 226, 235, 0.10) !important;
+
+  box-shadow:
+    0 0 80px
+    rgba(30, 196, 211, 0.04);
+}
+
+
+/* =========================================================
+   OCEAN GLOW
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-hero]
+  [data-ocean-hero-glow] {
+  z-index: 1;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(58, 215, 227, 0.12) 0%,
+      rgba(27, 157, 174, 0.06) 35%,
+      transparent 70%
+    );
+
+  filter:
+    blur(10px);
+
+  animation:
+    coastal-ocean-glow 10s
+    ease-in-out
+    infinite
+    alternate;
+}
+
+
+/* =========================================================
+   DESKTOP IMAGE DEPTH
+   ========================================================= */
+
+@media (min-width: 769px) {
+
+  html.ocean-mode
+    [data-ocean-hero] {
+    min-height: 0;
+  }
+
+  /*
+   * Very subtle darkening of the actual photography.
+   * The gradient remains the main readability mechanism.
+   */
+
+  html.ocean-mode
+    [data-ocean-hero]
+    > div[style*="background-image"] {
+    filter:
+      saturate(0.94)
+      contrast(1.04)
+      brightness(0.88);
+  }
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+  html.ocean-mode
+    [data-ocean-hero]
+    [data-ocean-hero-overlay] {
+
+    background:
+      linear-gradient(
+        180deg,
+
+        rgba(2, 15, 22, 0.88) 0%,
+
+        rgba(3, 25, 33, 0.80) 35%,
+
+        rgba(4, 34, 43, 0.55) 60%,
+
+        rgba(4, 28, 36, 0.72) 100%
+      );
+  }
+
+
+  html.ocean-mode
+    [data-ocean-hero]
+    > div[style*="background-image"] {
+
+    filter:
+      saturate(0.92)
+      contrast(1.04)
+      brightness(0.82);
+  }
+
+
+  html.ocean-mode
+    [data-ocean-hero]
+    [data-ocean-hero-content] {
+
+    min-height:
+      calc(100vh - 100px);
+  }
+
+
+  html.ocean-mode
+    [data-ocean-hero]
+    [data-ocean-hero-glow] {
+
+    right:
+      -260px;
+
+    top:
+      55%;
+
+    height:
+      520px;
+
+    width:
+      520px;
+  }
+}
+
+
+/* =========================================================
+   HERO ANIMATION
+   ========================================================= */
+
+@keyframes coastal-ocean-glow {
+  0% {
+    transform:
+      translate3d(0, -50%, 0)
+      scale(1);
+  }
+
+  100% {
+    transform:
+      translate3d(-20px, -50%, 0)
+      scale(1.08);
+  }
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  html.ocean-mode
+    [data-ocean-hero]
+    [data-ocean-hero-glow] {
+    animation: none;
+  }
+}
+/* =========================================================
+   COASTAL KITS
+   OCEAN MODE — HOME CATEGORY SECTION
+   ========================================================= */
+
+html.ocean-mode [data-ocean-categories] {
+  position: relative;
+
+  background:
+    radial-gradient(
+      circle at 15% 20%,
+      rgba(42, 187, 207, 0.08),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 88% 70%,
+      rgba(20, 121, 146, 0.10),
+      transparent 36%
+    ),
+    linear-gradient(
+      135deg,
+      #031820 0%,
+      #052a35 48%,
+      #031b24 100%
+    ) !important;
+
+  border-color:
+    rgba(120, 226, 235, 0.12) !important;
+
+  color:
+    #ecfbfd !important;
+}
+
+
+/* =========================================================
+   SUBTLE WATER LIGHT
+   ========================================================= */
+
+html.ocean-mode [data-ocean-categories]::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 72% 20%,
+      rgba(77, 226, 235, 0.08),
+      transparent 30%
+    ),
+    radial-gradient(
+      ellipse at 28% 80%,
+      rgba(0, 142, 171, 0.07),
+      transparent 34%
+    );
+
+  opacity: 0.9;
+}
+
+
+/* =========================================================
+   SECTION EYEBROW
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-categories]
+  [data-ocean-category-eyebrow] {
+  color:
+    rgba(161, 231, 237, 0.72) !important;
+}
+
+
+html.ocean-mode
+  [data-ocean-categories]
+  [data-ocean-category-line] {
+  background:
+    #52dce7 !important;
+
+  box-shadow:
+    0 0 12px
+    rgba(82, 220, 231, 0.28);
+}
+
+
+/* =========================================================
+   SECTION HEADING
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-categories]
+  [data-ocean-category-heading] {
+  color:
+    #effdff !important;
+
+  text-shadow:
+    0 4px 28px
+    rgba(0, 0, 0, 0.28);
+}
+
+
+html.ocean-mode
+  [data-ocean-categories]
+  [data-ocean-category-heading-muted] {
+  color:
+    rgba(111, 222, 232, 0.56) !important;
+}
+
+
+/* =========================================================
+   DESCRIPTION
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-categories]
+  [data-ocean-category-description] {
+  color:
+    rgba(211, 242, 246, 0.66) !important;
+}
+
+
+/* =========================================================
+   VIEW ALL KITS
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-categories]
+  [data-ocean-category-link] {
+  color:
+    rgba(216, 247, 250, 0.82) !important;
+
+  border-color:
+    rgba(120, 226, 235, 0.28) !important;
+}
+
+
+html.ocean-mode
+  [data-ocean-categories]
+  [data-ocean-category-link]:hover {
+  color:
+    #8debf0 !important;
+
+  border-color:
+    #72e3ea !important;
+}
+
+
+/* =========================================================
+   CATEGORY CARDS
+   ========================================================= */
+
+/*
+ * The original individual pastel backgrounds are replaced
+ * by rich underwater glass-like surfaces.
+ */
+
+html.ocean-mode
+  [data-ocean-categories]
+  [data-ocean-category-card] {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(12, 59, 70, 0.94),
+      rgba(5, 35, 44, 0.97)
+    ) !important;
+
+  border-color:
+    rgba(126, 227, 235, 0.13) !important;
+
+  color:
+    #effdff !important;
+
+  box-shadow:
+    0 12px 35px
+    rgba(0, 0, 0, 0.16);
+}
+
+
+/* Different subtle tint per card */
+
+html.ocean-mode
+  [data-ocean-category-card]:nth-child(1) {
+  background:
+    linear-gradient(
+      145deg,
+      #0a3440,
+      #05252f
+    ) !important;
+}
+
+
+html.ocean-mode
+  [data-ocean-category-card]:nth-child(2) {
+  background:
+    linear-gradient(
+      145deg,
+      #093b43,
+      #052a32
+    ) !important;
+}
+
+
+html.ocean-mode
+  [data-ocean-category-card]:nth-child(3) {
+  background:
+    linear-gradient(
+      145deg,
+      #3b3027,
+      #18272b
+    ) !important;
+}
+
+
+html.ocean-mode
+  [data-ocean-category-card]:nth-child(4) {
+  background:
+    linear-gradient(
+      145deg,
+      #123b4c,
+      #062a36
+    ) !important;
+}
+
+
+html.ocean-mode
+  [data-ocean-category-card]:nth-child(5) {
+  background:
+    linear-gradient(
+      145deg,
+      #183644,
+      #082a35
+    ) !important;
+}
+
+
+/* =========================================================
+   CARD HOVER
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-category-card]:hover {
+  border-color:
+    rgba(102, 231, 239, 0.30) !important;
+
+  box-shadow:
+    0 26px 65px
+    rgba(0, 0, 0, 0.38),
+    0 0 35px
+    rgba(33, 199, 214, 0.08);
+}
+
+
+/* =========================================================
+   CARD GRADIENT
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-category-card-gradient] {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(122, 234, 241, 0.10),
+      transparent 45%,
+      rgba(0, 0, 0, 0.24)
+    ) !important;
+}
+
+
+/* =========================================================
+   CARD NUMBER
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-category-number] {
+  color:
+    rgba(152, 224, 231, 0.46) !important;
+}
+
+
+/* =========================================================
+   CARD ARROW
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-category-arrow] {
+  color:
+    rgba(211, 245, 248, 0.72) !important;
+
+  border-color:
+    rgba(139, 229, 236, 0.18) !important;
+
+  background:
+    rgba(255, 255, 255, 0.08) !important;
+}
+
+
+html.ocean-mode
+  [data-ocean-category-arrow]:hover {
+  background:
+    #9aeff3 !important;
+
+  color:
+    #032027 !important;
+
+  border-color:
+    #9aeff3 !important;
+}
+
+
+/* =========================================================
+   BOTTOM IMAGE GRADIENT
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-category-bottom-gradient] {
+  background:
+    linear-gradient(
+      to top,
+      rgba(1, 15, 21, 0.72),
+      rgba(2, 23, 29, 0.22),
+      transparent
+    ) !important;
+}
+
+
+/* =========================================================
+   CARD TEXT
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-category-label] {
+  color:
+    rgba(174, 226, 231, 0.54) !important;
+}
+
+
+html.ocean-mode
+  [data-ocean-category-name] {
+  color:
+    #f0fdff !important;
+
+  text-shadow:
+    0 3px 15px
+    rgba(0, 0, 0, 0.35);
+}
+
+
+/* =========================================================
+   CARD UNDERLINE
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-category-underline] {
+  background:
+    #63e5ed !important;
+
+  box-shadow:
+    0 0 12px
+    rgba(99, 229, 237, 0.25);
+}
+
+
+/* =========================================================
+   SECTION FOOTER
+   ========================================================= */
+
+html.ocean-mode
+  [data-ocean-categories]
+  [data-ocean-category-footer] {
+  color:
+    rgba(146, 219, 226, 0.38) !important;
+}
+
+
+html.ocean-mode
+  [data-ocean-categories]
+  [data-ocean-category-code] {
+  color:
+    rgba(146, 219, 226, 0.30) !important;
+}
+
+
+/* =========================================================
+   CARD IMAGE ATMOSPHERE
+   ========================================================= */
+
+/*
+ * IMPORTANT:
+ * Do not override the image transition here.
+ *
+ * The category JSX already contains:
+ *
+ * transition-all
+ * duration-700
+ * ease-[cubic-bezier(0.16,1,0.3,1)]
+ * group-hover:scale-[1.12]
+ * group-hover:-translate-y-5
+ *
+ * Keeping the original Tailwind transition gives Ocean Mode
+ * exactly the same smooth movement as Light Mode.
+ */
+
+html.ocean-mode
+  [data-ocean-category-card] img {
+  filter:
+    saturate(0.98)
+    contrast(1.02)
+    brightness(0.98);
+}
+
+html.ocean-mode
+  [data-ocean-category-card]:hover img {
+  filter:
+    saturate(1)
+    contrast(1.03)
+    brightness(1);
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+  html.ocean-mode
+    [data-ocean-categories] {
+    background:
+      linear-gradient(
+        145deg,
+        #031820,
+        #062b36
+      ) !important;
+  }
+
+  html.ocean-mode
+    [data-ocean-categories]
+    [data-ocean-category-card] {
+    box-shadow:
+      0 12px 35px
+      rgba(0, 0, 0, 0.22);
+  }
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  html.ocean-mode
+    [data-ocean-category-card],
+  html.ocean-mode
+    [data-ocean-category-card] img {
+    transition: none !important;
+  }
+}
+/* CHECKOUT HEADER MUST NEVER BECOME A CARD */
+.ocean-mode .ocean-page > div > header,
+.ocean-mode .ocean-page > div > header > div,
+.ocean-mode .ocean-page header {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* Continuous ocean background */
+.ocean-mode .ocean-page {
+  background:
+    radial-gradient(
+      circle at 8% 0%,
+      rgba(34, 190, 214, 0.10),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 92% 10%,
+      rgba(0, 115, 139, 0.10),
+      transparent 30%
+    ),
+    linear-gradient(
+      180deg,
+      #061a20 0%,
+      #07252c 50%,
+      #061a20 100%
+    ) !important;
+}
+
+/* ONLY actual cards get the elevated surface */
+.ocean-mode .ocean-page
+  section[aria-label="Checkout information"],
+.ocean-mode .ocean-page
+  aside > div {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(8, 40, 48, 0.96),
+      rgba(6, 30, 37, 0.96)
+    ) !important;
+
+  border-color: rgba(91, 207, 224, 0.14) !important;
+
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(135, 225, 237, 0.025) !important;
+}
+/* ============================================================
+   COASTAL KITS — FEATURED PRODUCTS OCEAN MODE
+   ============================================================ */
+
+/*
+ * LIGHT MODE
+ * ------------------------------------------------------------
+ * These values preserve the normal light design.
+ */
+
+.featured-products {
+  background: #ffffff;
+  color: #000000;
+  border-top-color: rgba(0, 0, 0, 0.08);
+}
+
+.featured-products-header {
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+.featured-products-heading {
+  color: #000000;
+}
+
+.featured-products-heading-muted {
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.featured-products-muted {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.featured-products-description {
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.featured-products-line {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.featured-products-view-all {
+  color: #000000;
+}
+
+.featured-products-link-line {
+  background: #000000;
+}
+
+.featured-products-empty {
+  background: #f6f6f3;
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+.featured-products-empty-line {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.featured-products-empty-button {
+  background: #000000;
+  color: #ffffff;
+}
+
+
+/* ============================================================
+   OCEAN MODE
+   ============================================================ */
+
+/*
+ * Supports the common Ocean Mode selectors used by the site:
+ *
+ * html.ocean-mode
+ * body.ocean-mode
+ * html[data-theme="ocean"]
+ * body[data-theme="ocean"]
+ * html[data-mode="ocean"]
+ * body[data-mode="ocean"]
+ *
+ * The main section is TRANSPARENT.
+ *
+ * This is intentional.
+ *
+ * We do NOT create a separate dark rectangular block.
+ * Your site's Ocean background should continue naturally
+ * through this entire section.
+ */
+
+html.ocean-mode .featured-products,
+body.ocean-mode .featured-products,
+html[data-theme="ocean"] .featured-products,
+body[data-theme="ocean"] .featured-products,
+html[data-mode="ocean"] .featured-products,
+body[data-mode="ocean"] .featured-products {
+  background: transparent;
+  color: #eafcff;
+  border-top-color: rgba(102, 222, 237, 0.12);
+}
+
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+html.ocean-mode .featured-products-header,
+body.ocean-mode .featured-products-header,
+html[data-theme="ocean"] .featured-products-header,
+body[data-theme="ocean"] .featured-products-header,
+html[data-mode="ocean"] .featured-products-header,
+body[data-mode="ocean"] .featured-products-header {
+  border-bottom-color: rgba(102, 222, 237, 0.12);
+}
+
+
+/* ============================================================
+   MAIN HEADING
+   ============================================================ */
+
+html.ocean-mode .featured-products-heading,
+body.ocean-mode .featured-products-heading,
+html[data-theme="ocean"] .featured-products-heading,
+body[data-theme="ocean"] .featured-products-heading,
+html[data-mode="ocean"] .featured-products-heading,
+body[data-mode="ocean"] .featured-products-heading {
+  color: #eafcff;
+}
+
+html.ocean-mode .featured-products-heading-muted,
+body.ocean-mode .featured-products-heading-muted,
+html[data-theme="ocean"] .featured-products-heading-muted,
+body[data-theme="ocean"] .featured-products-heading-muted,
+html[data-mode="ocean"] .featured-products-heading-muted,
+body[data-mode="ocean"] .featured-products-heading-muted {
+  color: rgba(136, 224, 237, 0.72);
+}
+
+
+/* ============================================================
+   SMALL LABELS
+   ============================================================ */
+
+html.ocean-mode .featured-products-muted,
+body.ocean-mode .featured-products-muted,
+html[data-theme="ocean"] .featured-products-muted,
+body[data-theme="ocean"] .featured-products-muted,
+html[data-mode="ocean"] .featured-products-muted,
+body[data-mode="ocean"] .featured-products-muted {
+  color: rgba(139, 218, 230, 0.58);
+}
+
+
+/* ============================================================
+   DESCRIPTION
+   ============================================================ */
+
+html.ocean-mode .featured-products-description,
+body.ocean-mode .featured-products-description,
+html[data-theme="ocean"] .featured-products-description,
+body[data-theme="ocean"] .featured-products-description,
+html[data-mode="ocean"] .featured-products-description,
+body[data-mode="ocean"] .featured-products-description {
+  color: rgba(184, 228, 235, 0.6);
+}
+
+
+/* ============================================================
+   EDITORIAL LINE
+   ============================================================ */
+
+html.ocean-mode .featured-products-line,
+body.ocean-mode .featured-products-line,
+html[data-theme="ocean"] .featured-products-line,
+body[data-theme="ocean"] .featured-products-line,
+html[data-mode="ocean"] .featured-products-line,
+body[data-mode="ocean"] .featured-products-line {
+  background: rgba(78, 215, 232, 0.45);
+}
+
+
+/* ============================================================
+   VIEW ALL
+   ============================================================ */
+
+html.ocean-mode .featured-products-view-all,
+body.ocean-mode .featured-products-view-all,
+html[data-theme="ocean"] .featured-products-view-all,
+body[data-theme="ocean"] .featured-products-view-all,
+html[data-mode="ocean"] .featured-products-view-all,
+body[data-mode="ocean"] .featured-products-view-all {
+  color: #c8f7fc;
+}
+
+html.ocean-mode .featured-products-link-line,
+body.ocean-mode .featured-products-link-line,
+html[data-theme="ocean"] .featured-products-link-line,
+body[data-theme="ocean"] .featured-products-link-line,
+html[data-mode="ocean"] .featured-products-link-line,
+body[data-mode="ocean"] .featured-products-link-line {
+  background: #66e2ed;
+}
+
+
+/* ============================================================
+   BACKGROUND GLOW
+   ============================================================ */
+
+html.ocean-mode .featured-products-glow,
+body.ocean-mode .featured-products-glow,
+html[data-theme="ocean"] .featured-products-glow,
+body[data-theme="ocean"] .featured-products-glow,
+html[data-mode="ocean"] .featured-products-glow,
+body[data-mode="ocean"] .featured-products-glow {
+  background: rgba(32, 179, 202, 0.1);
+}
+
+
+/* ============================================================
+   EMPTY COLLECTION CARD
+   ============================================================ */
+
+html.ocean-mode .featured-products-empty,
+body.ocean-mode .featured-products-empty,
+html[data-theme="ocean"] .featured-products-empty,
+body[data-theme="ocean"] .featured-products-empty,
+html[data-mode="ocean"] .featured-products-empty,
+body[data-mode="ocean"] .featured-products-empty {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(5, 48, 58, 0.82),
+      rgba(4, 36, 44, 0.72)
+    );
+
+  border-color: rgba(95, 220, 234, 0.14);
+
+  box-shadow:
+    inset 0 1px 0 rgba(127, 237, 246, 0.035);
+}
+
+html.ocean-mode .featured-products-empty-line,
+body.ocean-mode .featured-products-empty-line,
+html[data-theme="ocean"] .featured-products-empty-line,
+body[data-theme="ocean"] .featured-products-empty-line,
+html[data-mode="ocean"] .featured-products-empty-line,
+body[data-mode="ocean"] .featured-products-empty-line {
+  background: rgba(91, 225, 237, 0.45);
+}
+
+
+/* ============================================================
+   EMPTY COLLECTION BUTTON
+   ============================================================ */
+
+html.ocean-mode .featured-products-empty-button,
+body.ocean-mode .featured-products-empty-button,
+html[data-theme="ocean"] .featured-products-empty-button,
+body[data-theme="ocean"] .featured-products-empty-button,
+html[data-mode="ocean"] .featured-products-empty-button,
+body[data-mode="ocean"] .featured-products-empty-button {
+  background:
+    linear-gradient(
+      135deg,
+      #087486,
+      #07515f
+    );
+
+  color: #effeff;
+
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.3),
+    0 0 20px rgba(60, 219, 235, 0.07);
+}
+
+html.ocean-mode .featured-products-empty-button:hover,
+body.ocean-mode .featured-products-empty-button:hover,
+html[data-theme="ocean"] .featured-products-empty-button:hover,
+body[data-theme="ocean"] .featured-products-empty-button:hover,
+html[data-mode="ocean"] .featured-products-empty-button:hover,
+body[data-mode="ocean"] .featured-products-empty-button:hover {
+  background:
+    linear-gradient(
+      135deg,
+      #0a8496,
+      #076373
+    );
+}
+/* ============================================================
+   GLOBAL REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+/* =========================================================
+   COASTAL KITS — PRODUCT CARD OCEAN MODE
+   ========================================================= */
+
+/*
+ * Coast Mode
+ *
+ * Product headings are always transparent.
+ * There must NEVER be a dark box behind the heading.
+ */
+
+.product-card-heading {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* =========================================================
+   OCEAN MODE
+   ========================================================= */
+
+html.ocean-mode .product-card {
+  color: #e9fbff;
+}
+
+/*
+ * Product heading
+ *
+ * IMPORTANT:
+ * No background.
+ * No blue box.
+ * No dark rectangle.
+ */
+
+html.ocean-mode .product-card-heading {
+  color: #effcff !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html.ocean-mode .product-card-heading:hover {
+  color: #ffffff !important;
+}
+
+/* Description */
+
+html.ocean-mode [data-ocean-product-description] {
+  color: rgba(210, 242, 248, 0.58) !important;
+}
+
+/* Current price */
+
+html.ocean-mode [data-ocean-product-price] {
+  color: #f1fdff !important;
+}
+
+/* Old price */
+
+html.ocean-mode [data-ocean-product-compare] {
+  color: rgba(196, 231, 237, 0.36) !important;
+}
+
+/* =========================================================
+   OCEAN MODE — PRODUCT BADGES
+   ========================================================= */
+
+html.ocean-mode [data-ocean-product-badge] {
+  background: rgba(3, 35, 45, 0.88) !important;
+  color: #eaffff !important;
+  border: 1px solid rgba(126, 231, 244, 0.18);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* =========================================================
+   OCEAN MODE — WISHLIST
+   ========================================================= */
+
+html.ocean-mode [data-ocean-wishlist] {
+  background: rgba(4, 39, 49, 0.88) !important;
+  border: 1px solid rgba(126, 231, 244, 0.22) !important;
+  color: rgba(151, 239, 248, 0.92) !important;
+
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+html.ocean-mode [data-ocean-wishlist]:hover {
+  background: rgba(8, 57, 69, 0.96) !important;
+  border-color: rgba(126, 231, 244, 0.48) !important;
+  color: #ffffff !important;
+
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.34),
+    0 0 18px rgba(91, 220, 239, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html.ocean-mode
+  [data-ocean-wishlist][aria-pressed="true"] {
+  color: #ff4d67 !important;
+}
+
+html.ocean-mode
+  [data-ocean-wishlist][aria-pressed="true"]:hover {
+  color: #ff6b80 !important;
+}
+
+/* =========================================================
+   WISHLIST ANIMATION
+   ========================================================= */
+
+@keyframes wishlist-pop {
+  0% {
+    transform: scale(1);
+  }
+
+  30% {
+    transform: scale(1.45);
+  }
+
+  55% {
+    transform: scale(0.85);
+  }
+
+  75% {
+    transform: scale(1.15);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card,
+  .product-card *,
+  .product-card::before,
+  .product-card::after {
+    transition: none !important;
+    animation: none !important;
   }
 }

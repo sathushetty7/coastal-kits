@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 type ValidateCouponBody = {
   code: string;
   subtotalPaise: number;
+  totalQuantity: number;
 };
 
 export async function POST(request: Request) {
@@ -11,9 +12,15 @@ export async function POST(request: Request) {
     const body =
       (await request.json()) as ValidateCouponBody;
 
-    const code = body?.code?.trim().toUpperCase();
+    const code =
+      body?.code?.trim().toUpperCase();
+
     const subtotalPaise = Number(
       body?.subtotalPaise,
+    );
+
+    const totalQuantity = Number(
+      body?.totalQuantity,
     );
 
     if (!code) {
@@ -39,20 +46,25 @@ export async function POST(request: Request) {
       );
     }
 
+    if (
+      !Number.isInteger(totalQuantity) ||
+      totalQuantity < 1
+    ) {
+      return NextResponse.json(
+        {
+          valid: false,
+          error: "Invalid order quantity.",
+        },
+        { status: 400 },
+      );
+    }
+
     const supabase = await createClient();
 
-    /*
-     * Get the currently logged-in customer.
-     *
-     * Guest checkout is supported.
-     */
     const {
       data: { user },
     } = await supabase.auth.getUser();
 
-    /*
-     * Find coupon.
-     */
     const { data: coupon, error: couponError } =
       await supabase
         .from("coupons")
@@ -64,6 +76,7 @@ export async function POST(request: Request) {
             discount_value,
             max_discount_paise,
             minimum_order_paise,
+            minimum_order_quantity,
             starts_at,
             expires_at,
             usage_limit,
@@ -100,9 +113,6 @@ export async function POST(request: Request) {
       );
     }
 
-    /*
-     * Active check.
-     */
     if (!coupon.is_active) {
       return NextResponse.json(
         {
@@ -115,9 +125,6 @@ export async function POST(request: Request) {
 
     const now = new Date();
 
-    /*
-     * Start date check.
-     */
     if (
       coupon.starts_at &&
       new Date(coupon.starts_at) > now
@@ -131,9 +138,6 @@ export async function POST(request: Request) {
       );
     }
 
-    /*
-     * Expiry check.
-     */
     if (
       coupon.expires_at &&
       new Date(coupon.expires_at) < now
@@ -148,20 +152,50 @@ export async function POST(request: Request) {
     }
 
     /*
-     * Minimum order check.
+     * Minimum order value.
      */
     if (
       subtotalPaise <
-      coupon.minimum_order_paise
+      Number(coupon.minimum_order_paise ?? 0)
     ) {
       return NextResponse.json(
         {
           valid: false,
           error: `This coupon requires a minimum order of ${formatPrice(
-            coupon.minimum_order_paise,
+            Number(
+              coupon.minimum_order_paise ?? 0,
+            ),
           )}.`,
           minimumOrderPaise:
-            coupon.minimum_order_paise,
+            Number(
+              coupon.minimum_order_paise ?? 0,
+            ),
+        },
+        { status: 400 },
+      );
+    }
+
+    /*
+     * Minimum order quantity.
+     */
+    const minimumOrderQuantity =
+      Number(
+        coupon.minimum_order_quantity ?? 0,
+      );
+
+    if (
+      totalQuantity <
+      minimumOrderQuantity
+    ) {
+      return NextResponse.json(
+        {
+          valid: false,
+          error: `This coupon requires a minimum order quantity of ${minimumOrderQuantity} ${
+            minimumOrderQuantity === 1
+              ? "item"
+              : "items"
+          }.`,
+          minimumOrderQuantity,
         },
         { status: 400 },
       );
@@ -178,59 +212,62 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           valid: false,
-          error: "This coupon has reached its usage limit.",
+          error:
+            "This coupon has reached its usage limit.",
         },
         { status: 400 },
       );
     }
 
     /*
- * Per-user usage limit.
- */
-if (
-  user &&
-  coupon.per_user_limit !== null
-) {
-  const { count, error: usageError } =
-    await supabase
-      .from("coupon_redemptions")
-      .select("id", {
-        count: "exact",
-        head: true,
-      })
-      .eq("coupon_id", coupon.id)
-      .eq("user_id", user.id);
+     * Per-user usage limit.
+     */
+    if (
+      user &&
+      coupon.per_user_limit !== null
+    ) {
+      const {
+        count,
+        error: usageError,
+      } = await supabase
+        .from("coupon_redemptions")
+        .select("id", {
+          count: "exact",
+          head: true,
+        })
+        .eq("coupon_id", coupon.id)
+        .eq("user_id", user.id);
 
-  if (usageError) {
-    console.error(
-      "COUPON REDEMPTION CHECK ERROR:",
-      usageError,
-    );
+      if (usageError) {
+        console.error(
+          "COUPON REDEMPTION CHECK ERROR:",
+          usageError,
+        );
 
-    return NextResponse.json(
-      {
-        valid: false,
-        error:
-          "Unable to validate coupon usage.",
-      },
-      { status: 500 },
-    );
-  }
+        return NextResponse.json(
+          {
+            valid: false,
+            error:
+              "Unable to validate coupon usage.",
+          },
+          { status: 500 },
+        );
+      }
 
-  if (
-    (count ?? 0) >=
-    coupon.per_user_limit
-  ) {
-    return NextResponse.json(
-      {
-        valid: false,
-        error:
-          "You have already used this coupon the maximum number of times.",
-      },
-      { status: 400 },
-    );
-  }
-}
+      if (
+        (count ?? 0) >=
+        coupon.per_user_limit
+      ) {
+        return NextResponse.json(
+          {
+            valid: false,
+            error:
+              "You have already used this coupon the maximum number of times.",
+          },
+          { status: 400 },
+        );
+      }
+    }
 
     /*
      * Calculate discount.
@@ -257,35 +294,29 @@ if (
       return NextResponse.json(
         {
           valid: false,
-          error: "Invalid coupon configuration.",
+          error:
+            "Invalid coupon configuration.",
         },
         { status: 400 },
       );
     }
 
-    /*
-     * Never allow discount to exceed subtotal.
-     */
     discountPaise = Math.min(
       discountPaise,
       subtotalPaise,
     );
 
-    /*
-     * Apply maximum discount cap.
-     */
     if (
       coupon.max_discount_paise !== null
     ) {
       discountPaise = Math.min(
         discountPaise,
-        coupon.max_discount_paise,
+        Number(
+          coupon.max_discount_paise,
+        ),
       );
     }
 
-    /*
-     * Final total.
-     */
     const totalPaise =
       subtotalPaise -
       discountPaise;

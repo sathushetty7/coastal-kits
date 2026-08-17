@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
-import VisitorTracker from "@/components/analytics/VisitorTracker";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,6 +18,7 @@ export const metadata: Metadata = {
     default: "Coastal Kits",
     template: "%s | Coastal Kits",
   },
+
   description:
     "Coastal Kits — Where every thread has a story.",
 };
@@ -33,12 +33,12 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-white text-black selection:bg-black selection:text-white">
+      <body className="coastal-site min-h-full selection:bg-black selection:text-white">
         <Navbar />
 
-        <VisitorTracker />
-
-        {children}
+        <div className="coastal-page">
+          {children}
+        </div>
       </body>
     </html>
   );

@@ -94,9 +94,16 @@ export default async function ProductPage({
     }).format(paise / 100);
 
   return (
-    <main className="min-h-screen bg-[#fafaf8] text-black">
+    <main
+      data-ocean-product-page
+      className="min-h-screen bg-[#fafaf8] text-black"
+    >
       <div className="mx-auto max-w-[1480px] px-4 pb-16 pt-5 sm:px-6 sm:pb-20 sm:pt-7 lg:px-10 lg:pb-28 lg:pt-8">
-        {/* Breadcrumb */}
+
+        {/* =====================================================
+            BREADCRUMB
+            ===================================================== */}
+
         <nav
           aria-label="Breadcrumb"
           className="mb-7 flex items-center gap-2 overflow-hidden text-[11px] font-medium uppercase tracking-[0.12em] text-black/35 sm:mb-10"
@@ -108,7 +115,9 @@ export default async function ProductPage({
             Home
           </Link>
 
-          <span className="text-black/20">/</span>
+          <span className="text-black/20">
+            /
+          </span>
 
           <Link
             href="/shop"
@@ -117,16 +126,25 @@ export default async function ProductPage({
             Shop
           </Link>
 
-          <span className="text-black/20">/</span>
+          <span className="text-black/20">
+            /
+          </span>
 
           <span className="truncate text-black/55">
             {product.name}
           </span>
         </nav>
 
-        {/* Main product experience */}
+        {/* =====================================================
+            MAIN PRODUCT EXPERIENCE
+            ===================================================== */}
+
         <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.22fr)_minmax(380px,0.78fr)] lg:gap-16 xl:gap-20">
-          {/* Product Gallery */}
+
+          {/* ===================================================
+              PRODUCT GALLERY
+              =================================================== */}
+
           <div className="min-w-0">
             <ProductGallery
               images={images}
@@ -134,10 +152,27 @@ export default async function ProductPage({
             />
           </div>
 
-          {/* Product Information */}
+          {/* ===================================================
+              PRODUCT INFORMATION
+              =================================================== */}
+
           <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-            {/* Product heading */}
-            <header className="border-b border-black/10 pb-7 sm:pb-8">
+
+            {/* =================================================
+                PRODUCT HEADING
+
+                IMPORTANT:
+                This is deliberately a DIV instead of HEADER.
+
+                This prevents Ocean Mode's global header styling
+                from creating a rectangular background behind
+                the product title.
+
+                Light Mode colors remain exactly as before.
+                ================================================= */}
+
+            <div className="border-b border-black/10 bg-transparent pb-7 sm:pb-8">
+
               <div className="flex items-center justify-between gap-4">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-black/40 sm:text-[11px]">
                   {product.brand || "Coastal Kits"}
@@ -150,7 +185,7 @@ export default async function ProductPage({
                 )}
               </div>
 
-              <h1 className="mt-4 max-w-2xl text-[2.35rem] font-semibold leading-[0.98] tracking-[-0.045em] sm:text-5xl lg:text-[3.35rem]">
+              <h1 className="mt-4 max-w-2xl text-[2.35rem] font-semibold leading-[0.98] tracking-[-0.045em]">
                 {product.name}
               </h1>
 
@@ -160,7 +195,8 @@ export default async function ProductPage({
                 </p>
               )}
 
-              {/* Price */}
+              {/* PRICE */}
+
               <div className="mt-7 flex flex-wrap items-end gap-x-3 gap-y-2">
                 <span className="text-[1.65rem] font-semibold tracking-[-0.025em] sm:text-3xl">
                   {formatPrice(startingPrice)}
@@ -190,9 +226,12 @@ export default async function ProductPage({
                   on this piece.
                 </p>
               )}
-            </header>
+            </div>
 
-            {/* Purchase controls */}
+            {/* =================================================
+                PURCHASE CONTROLS
+                ================================================= */}
+
             <div className="pt-1">
               <ProductPurchase
                 productId={product.id}
@@ -204,9 +243,13 @@ export default async function ProductPage({
               />
             </div>
 
-            {/* Brand / service information */}
+            {/* =================================================
+                BRAND / SERVICE INFORMATION
+                ================================================= */}
+
             <div className="mt-9 border-y border-black/10">
               <div className="grid divide-y divide-black/10">
+
                 <div className="py-6">
                   <div className="flex gap-4">
                     <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-black/10 text-[10px] font-semibold">
@@ -264,10 +307,14 @@ export default async function ProductPage({
                     </div>
                   </div>
                 </div>
+
               </div>
             </div>
 
-            {/* Description */}
+            {/* =================================================
+                DESCRIPTION
+                ================================================= */}
+
             {product.description && (
               <section className="mt-10">
                 <div className="flex items-center justify-between gap-4">
@@ -284,7 +331,10 @@ export default async function ProductPage({
               </section>
             )}
 
-            {/* Product details */}
+            {/* =================================================
+                PRODUCT DETAILS
+                ================================================= */}
+
             <section className="mt-10 border-t border-black/10 pt-8">
               <div className="flex items-center justify-between gap-4">
                 <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-black/50">
@@ -297,6 +347,7 @@ export default async function ProductPage({
               </div>
 
               <dl className="mt-6 divide-y divide-black/[0.07] text-sm">
+
                 <div className="flex items-center justify-between gap-8 py-4 first:pt-0">
                   <dt className="text-black/40">
                     Product type
@@ -328,10 +379,14 @@ export default async function ProductPage({
                     Coastal Kits
                   </dd>
                 </div>
+
               </dl>
             </section>
 
-            {/* Small brand reassurance */}
+            {/* =================================================
+                SMALL BRAND REASSURANCE
+                ================================================= */}
+
             <div className="mt-10 border-t border-black/10 pt-7">
               <p className="text-xs font-medium uppercase tracking-[0.18em] text-black/30">
                 Coastal Kits
@@ -342,10 +397,14 @@ export default async function ProductPage({
                 stories that stay with you.
               </p>
             </div>
+
           </div>
         </div>
 
-        {/* Reviews */}
+        {/* =====================================================
+            REVIEWS
+            ===================================================== */}
+
         <div className="mt-20 border-t border-black/10 pt-1 sm:mt-24 lg:mt-28">
           <ProductReviews
             productId={product.id}
@@ -353,18 +412,24 @@ export default async function ProductPage({
           />
         </div>
 
-        {/* Brand statement */}
+        {/* =====================================================
+            BRAND STATEMENT
+            ===================================================== */}
+
         <section className="relative mt-20 overflow-hidden border-y border-black/10 py-16 sm:mt-24 sm:py-20 lg:mt-28 lg:py-28">
+
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-black/10 to-transparent" />
 
           <div className="mx-auto max-w-4xl px-4 text-center">
+
             <p className="text-[10px] font-semibold uppercase tracking-[0.35em] text-black/35 sm:text-xs">
               Coastal Kits
             </p>
 
             <h2 className="mx-auto mt-5 max-w-3xl text-3xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-5xl lg:text-6xl">
               Where every thread
-              <br className="hidden sm:block" /> has a story.
+              <br className="hidden sm:block" />
+              has a story.
             </h2>
 
             <p className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-black/50 sm:text-base">
@@ -378,9 +443,297 @@ export default async function ProductPage({
               <span className="h-1.5 w-1.5 rounded-full bg-black/30" />
               <span className="h-px w-10 bg-black/15" />
             </div>
+
           </div>
         </section>
+
       </div>
+
+      {/* =====================================================
+          OCEAN MODE
+          ===================================================== */}
+
+      <style>{`
+
+        /*
+         * =====================================================
+         * PAGE BACKGROUND
+         * =====================================================
+         *
+         * Coast Mode remains completely unchanged.
+         *
+         * Ocean Mode only changes colors/backgrounds.
+         */
+
+        html.ocean-mode
+          [data-ocean-product-page] {
+          background:
+            linear-gradient(
+              135deg,
+              #061f28 0%,
+              #062a35 50%,
+              #041b23 100%
+            ) !important;
+
+          color: #e9fafd !important;
+        }
+
+
+        /*
+         * =====================================================
+         * BREADCRUMB
+         * =====================================================
+         */
+
+        html.ocean-mode
+          [data-ocean-product-page] nav {
+          color:
+            rgba(170, 220, 229, 0.48) !important;
+        }
+
+        html.ocean-mode
+          [data-ocean-product-page] nav a {
+          color:
+            rgba(170, 220, 229, 0.58) !important;
+        }
+
+        html.ocean-mode
+          [data-ocean-product-page] nav a:hover {
+          color:
+            #effcff !important;
+        }
+
+        html.ocean-mode
+          [data-ocean-product-page] nav span {
+          color:
+            rgba(170, 220, 229, 0.35) !important;
+        }
+
+
+        /*
+         * =====================================================
+         * PRODUCT HEADING
+         *
+         * IMPORTANT:
+         * NO NEW BOX.
+         * NO NEW PADDING.
+         * NO NEW BORDER RADIUS.
+         * NO FORMAT CHANGE.
+         *
+         * The exact Coast Mode heading layout remains.
+         */
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .lg\\:sticky {
+          color:
+            #e9fafd !important;
+        }
+
+
+        /*
+         * =====================================================
+         * BRAND
+         * =====================================================
+         */
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .text-black\\/40 {
+          color:
+            rgba(175, 220, 228, 0.52) !important;
+        }
+
+
+        /*
+         * =====================================================
+         * PRODUCT TITLE
+         * =====================================================
+         */
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          h1 {
+          color:
+            #effcff !important;
+        }
+
+
+        /*
+         * =====================================================
+         * SECONDARY TEXT
+         * =====================================================
+         */
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .text-black\\/55 {
+          color:
+            rgba(194, 226, 233, 0.62) !important;
+        }
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .text-black\\/50 {
+          color:
+            rgba(188, 222, 230, 0.58) !important;
+        }
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .text-black\\/45 {
+          color:
+            rgba(177, 215, 224, 0.52) !important;
+        }
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .text-black\\/40 {
+          color:
+            rgba(170, 211, 220, 0.50) !important;
+        }
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .text-black\\/35 {
+          color:
+            rgba(155, 202, 214, 0.44) !important;
+        }
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .text-black\\/30 {
+          color:
+            rgba(145, 197, 210, 0.40) !important;
+        }
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .text-black\\/25 {
+          color:
+            rgba(135, 192, 206, 0.35) !important;
+        }
+
+
+        /*
+         * =====================================================
+         * DIVIDERS
+         * =====================================================
+         */
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .border-black\\/10 {
+          border-color:
+            rgba(111, 222, 241, 0.12) !important;
+        }
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .border-black\\/\\[0\\.07\\] {
+          border-color:
+            rgba(111, 222, 241, 0.09) !important;
+        }
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .divide-black\\/10
+          > * + * {
+          border-color:
+            rgba(111, 222, 241, 0.10) !important;
+        }
+
+
+        /*
+         * =====================================================
+         * SERVICE NUMBER CIRCLES
+         * =====================================================
+         */
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .border-black\\/10 {
+          color:
+            rgba(210, 239, 244, 0.72);
+        }
+
+
+        /*
+         * =====================================================
+         * DISCOUNT BADGE
+         *
+         * Keep exact shape/size.
+         * Only recolor it.
+         * =====================================================
+         */
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .bg-black {
+          background:
+            #e9fbff !important;
+
+          color:
+            #062a35 !important;
+        }
+
+
+        /*
+         * =====================================================
+         * HORIZONTAL LINE
+         * =====================================================
+         */
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .bg-black\\/10 {
+          background-color:
+            rgba(111, 222, 241, 0.12) !important;
+        }
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .bg-black\\/15 {
+          background-color:
+            rgba(111, 222, 241, 0.16) !important;
+        }
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          .bg-black\\/30 {
+          background-color:
+            rgba(135, 211, 224, 0.45) !important;
+        }
+
+
+        /*
+         * =====================================================
+         * BRAND STATEMENT
+         * =====================================================
+         */
+
+        html.ocean-mode
+          [data-ocean-product-page]
+          section {
+          border-color:
+            rgba(111, 222, 241, 0.10);
+        }
+
+
+        /*
+         * =====================================================
+         * PRODUCT PAGE TRANSITION
+         * =====================================================
+         */
+
+        html.ocean-mode
+          [data-ocean-product-page] {
+          transition:
+            background-color 500ms ease,
+            color 500ms ease;
+        }
+
+      `}</style>
     </main>
   );
 }

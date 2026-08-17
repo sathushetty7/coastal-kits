@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import {
+  useEffect,
+  useState,
+} from "react";
 import { useRouter } from "next/navigation";
 import AddToCart from "@/components/cart/AddToCart";
 import { setBuyNowItem } from "@/lib/checkout/checkout-store";
@@ -44,6 +47,48 @@ export default function ProductPurchase({
 }: ProductPurchaseProps) {
   const router = useRouter();
 
+  /*
+   * =========================================================
+   * OCEAN MODE
+   * =========================================================
+   */
+
+  const [oceanMode, setOceanMode] = useState(false);
+
+  useEffect(() => {
+    const updateOceanMode = () => {
+      setOceanMode(
+        document.documentElement.classList.contains(
+          "ocean-mode",
+        ),
+      );
+    };
+
+    updateOceanMode();
+
+    const observer = new MutationObserver(
+      updateOceanMode,
+    );
+
+    observer.observe(
+      document.documentElement,
+      {
+        attributes: true,
+        attributeFilter: ["class"],
+      },
+    );
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  /*
+   * =========================================================
+   * VARIANTS
+   * =========================================================
+   */
+
   const activeVariants = variants.filter(
     (variant) => variant.is_active,
   );
@@ -82,12 +127,24 @@ export default function ProductPurchase({
   const totalPrice =
     pricePaise * quantity;
 
+  /*
+   * =========================================================
+   * VARIANT SELECTION
+   * =========================================================
+   */
+
   function selectVariant(
     variantId: string,
   ) {
     setSelectedVariantId(variantId);
     setQuantity(1);
   }
+
+  /*
+   * =========================================================
+   * QUANTITY
+   * =========================================================
+   */
 
   function decreaseQuantity() {
     setQuantity((current) =>
@@ -104,85 +161,152 @@ export default function ProductPurchase({
     );
   }
 
+  /*
+   * =========================================================
+   * BUY NOW
+   * =========================================================
+   */
+
   function handleBuyNow() {
-  if (
-    !selectedVariant ||
-    availableStock <= 0 ||
-    buyingNow
-  ) {
-    return;
+    if (
+      !selectedVariant ||
+      availableStock <= 0 ||
+      buyingNow
+    ) {
+      return;
+    }
+
+    const safeQuantity = Number(quantity);
+    const safePricePaise = Number(pricePaise);
+
+    if (
+      !Number.isFinite(safeQuantity) ||
+      safeQuantity <= 0
+    ) {
+      console.error(
+        "Invalid Buy Now quantity:",
+        quantity,
+      );
+
+      return;
+    }
+
+    if (
+      !Number.isFinite(safePricePaise) ||
+      safePricePaise < 0
+    ) {
+      console.error(
+        "Invalid Buy Now price:",
+        pricePaise,
+      );
+
+      return;
+    }
+
+    setBuyingNow(true);
+
+    setBuyNowItem({
+      variantId: selectedVariant.id,
+      productId,
+      productSlug,
+      productName,
+      variantName:
+        selectedVariant.variant_name,
+      sku: selectedVariant.sku,
+      size: selectedVariant.size,
+      color: selectedVariant.color,
+      pricePaise: safePricePaise,
+      quantity: safeQuantity,
+      imageUrl,
+    });
+
+    router.push("/checkout");
   }
-
-  const safeQuantity = Number(quantity);
-  const safePricePaise = Number(pricePaise);
-
-  if (
-    !Number.isFinite(safeQuantity) ||
-    safeQuantity <= 0
-  ) {
-    console.error(
-      "Invalid Buy Now quantity:",
-      quantity,
-    );
-
-    return;
-  }
-
-  if (
-    !Number.isFinite(safePricePaise) ||
-    safePricePaise < 0
-  ) {
-    console.error(
-      "Invalid Buy Now price:",
-      pricePaise,
-    );
-
-    return;
-  }
-
-  setBuyingNow(true);
 
   /*
-   * Store ONLY this product as the temporary
-   * Buy Now checkout item.
-   *
-   * This does NOT modify the normal cart.
+   * =========================================================
+   * STYLE HELPERS
+   * =========================================================
    */
-  setBuyNowItem({
-    variantId: selectedVariant.id,
-    productId,
-    productSlug,
-    productName,
-    variantName:
-      selectedVariant.variant_name,
-    sku: selectedVariant.sku,
-    size: selectedVariant.size,
-    color: selectedVariant.color,
-    pricePaise: safePricePaise,
-    quantity: safeQuantity,
-    imageUrl,
-  });
 
-  router.push("/checkout");
-}
+  const headingClass = oceanMode
+    ? "text-[#eefcff]"
+    : "text-black";
+
+  const mutedClass = oceanMode
+    ? "text-[#a8d9e1]/60"
+    : "text-black/40";
+
+  const secondaryClass = oceanMode
+    ? "text-[#c4edf3]/80"
+    : "text-black/65";
+
+  const variantBaseClass = oceanMode
+    ? "border-[#7ee7f4]/20 bg-[#062b36]/80 text-[#d9f7fb] shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_6px_18px_rgba(0,0,0,0.18)]"
+    : "border-black/12 bg-white text-black hover:border-black hover:bg-black/[0.02]";
+
+  const quantityClass = oceanMode
+    ? "border-[#7ee7f4]/20 bg-[#062b36]/80 text-[#eafcff] shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_8px_22px_rgba(0,0,0,0.18)]"
+    : "border-black/12 bg-white text-black";
+
+  const quantityButtonClass = oceanMode
+    ? "text-[#c8f0f5] hover:bg-[#7ee7f4]/10 hover:text-white"
+    : "text-black hover:bg-black/5";
+
+  const summaryClass = oceanMode
+    ? "border-[#7ee7f4]/15"
+    : "border-black/8";
+
+  /*
+   * =========================================================
+   * RENDER
+   * =========================================================
+   */
 
   return (
-    <div className="mt-10">
-
-      {/* Variant selection */}
+    <div
+      className={`
+        mt-10
+        transition-colors
+        duration-500
+        ${
+          oceanMode
+            ? "text-[#e9fbff]"
+            : "text-black"
+        }
+      `}
+    >
+      {/* =====================================================
+          VARIANT SELECTION
+      ====================================================== */}
 
       {activeVariants.length > 0 && (
         <section>
           <div className="flex items-end justify-between">
             <div>
-              <p className="text-sm font-semibold">
+              <p
+                className={`
+                  bg-transparent
+                  text-sm
+                  font-semibold
+                  ${headingClass}
+                `}
+              >
                 Select size
               </p>
 
               {selectedVariant && (
-                <p className="mt-1 text-xs text-black/40">
+                <p
+                  className={`
+                    mt-1
+                    text-xs
+                    ${mutedClass}
+                  `}
+                >
                   Selected:{" "}
-                  <span className="text-black/65">
+                  <span
+                    className={secondaryClass}
+                  >
                     {selectedVariant.variant_name ||
                       selectedVariant.size ||
                       selectedVariant.color ||
@@ -194,7 +318,19 @@ export default function ProductPurchase({
 
             <button
               type="button"
-              className="text-xs font-medium underline underline-offset-4 transition-opacity hover:opacity-50"
+              className={`
+                text-xs
+                font-medium
+                underline
+                underline-offset-4
+                transition-opacity
+                hover:opacity-50
+                ${
+                  oceanMode
+                    ? "text-[#bfeaf0]"
+                    : "text-black"
+                }
+              `}
             >
               Size guide
             </button>
@@ -228,18 +364,58 @@ export default function ProductPurchase({
                         variant.id,
                       )
                     }
-                    className={`relative min-h-[52px] rounded-xl border px-4 py-3 text-sm font-medium transition-all ${
-                      !available
-                        ? "cursor-not-allowed border-black/5 bg-black/[0.025] text-black/25"
-                        : selected
-                          ? "border-black bg-black text-white shadow-sm"
-                          : "border-black/12 bg-white hover:border-black hover:bg-black/[0.02]"
-                    }`}
+                    className={`
+                      relative
+                      min-h-[52px]
+                      rounded-xl
+                      border
+                      px-4
+                      py-3
+                      text-sm
+                      font-medium
+                      transition-all
+                      duration-300
+
+                      ${
+                        !available
+                          ? oceanMode
+                            ? "cursor-not-allowed border-[#7ee7f4]/7 bg-[#031b22]/50 text-[#9fcbd2]/25"
+                            : "cursor-not-allowed border-black/5 bg-black/[0.025] text-black/25"
+                          : selected
+                            ? oceanMode
+                              ? "border-[#19dff7] bg-[#08b9d4] text-[#021d24] shadow-[0_8px_24px_rgba(0,0,0,0.28),0_0_24px_rgba(25,223,247,0.32)]"
+                              : "border-black bg-black text-white shadow-sm"
+                            : variantBaseClass
+                      }
+
+                      ${
+                        available &&
+                        !selected
+                          ? oceanMode
+                            ? "hover:border-[#7ee7f4]/50 hover:bg-[#083b48]"
+                            : ""
+                          : ""
+                      }
+                    `}
                   >
                     {label}
 
                     {!available && (
-                      <span className="mt-0.5 block text-[10px] font-normal uppercase tracking-wide text-black/25">
+                      <span
+                        className={`
+                          mt-0.5
+                          block
+                          text-[10px]
+                          font-normal
+                          uppercase
+                          tracking-wide
+                          ${
+                            oceanMode
+                              ? "text-[#9fcbd2]/25"
+                              : "text-black/25"
+                          }
+                        `}
+                      >
                         Sold out
                       </span>
                     )}
@@ -251,19 +427,33 @@ export default function ProductPurchase({
         </section>
       )}
 
-      {/* Stock status */}
+      {/* =====================================================
+          STOCK STATUS
+      ====================================================== */}
 
       {selectedVariant && (
         <div className="mt-5 flex items-center gap-2">
           <span
-            className={`h-2 w-2 rounded-full ${
-              availableStock <= 5
-                ? "bg-black"
-                : "bg-black/40"
-            }`}
+            className={`
+              h-2
+              w-2
+              rounded-full
+              ${
+                oceanMode
+                  ? "bg-[#7ee7f4] shadow-[0_0_10px_rgba(126,231,244,0.45)]"
+                  : availableStock <= 5
+                    ? "bg-black"
+                    : "bg-black/40"
+              }
+            `}
           />
 
-          <p className="text-xs text-black/50">
+          <p
+            className={`
+              text-xs
+              ${mutedClass}
+            `}
+          >
             {availableStock <= 5
               ? `Only ${availableStock} ${
                   availableStock === 1
@@ -275,25 +465,67 @@ export default function ProductPurchase({
         </div>
       )}
 
-      {/* Quantity */}
+      {/* =====================================================
+          QUANTITY
+      ====================================================== */}
 
       <section className="mt-7">
-        <p className="text-sm font-semibold">
+        <p
+          className={`
+            bg-transparent
+            text-sm
+            font-semibold
+            ${headingClass}
+          `}
+        >
           Quantity
         </p>
 
-        <div className="mt-3 flex w-[140px] items-center justify-between rounded-full border border-black/12 bg-white px-4 py-2">
+        <div
+          className={`
+            mt-3
+            flex
+            w-[140px]
+            items-center
+            justify-between
+            rounded-full
+            border
+            px-4
+            py-2
+            ${quantityClass}
+          `}
+        >
           <button
             type="button"
             onClick={decreaseQuantity}
             disabled={quantity <= 1}
             aria-label="Decrease quantity"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-lg transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-25"
+            className={`
+              flex
+              h-8
+              w-8
+              items-center
+              justify-center
+              rounded-full
+              text-lg
+              transition-colors
+              disabled:cursor-not-allowed
+              disabled:opacity-25
+              ${quantityButtonClass}
+            `}
           >
             −
           </button>
 
-          <span className="min-w-[24px] text-center text-sm font-semibold">
+          <span
+            className={`
+              min-w-[24px]
+              text-center
+              text-sm
+              font-semibold
+              ${headingClass}
+            `}
+          >
             {quantity}
           </span>
 
@@ -305,30 +537,68 @@ export default function ProductPurchase({
               availableStock <= quantity
             }
             aria-label="Increase quantity"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-lg transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-25"
+            className={`
+              flex
+              h-8
+              w-8
+              items-center
+              justify-center
+              rounded-full
+              text-lg
+              transition-colors
+              disabled:cursor-not-allowed
+              disabled:opacity-25
+              ${quantityButtonClass}
+            `}
           >
             +
           </button>
         </div>
       </section>
 
-      {/* Purchase summary */}
+      {/* =====================================================
+          PURCHASE SUMMARY
+      ====================================================== */}
 
       {selectedVariant &&
         availableStock > 0 && (
-          <div className="mt-7 flex items-center justify-between border-y border-black/8 py-4">
-            <span className="text-sm text-black/45">
+          <div
+            className={`
+              mt-7
+              flex
+              items-center
+              justify-between
+              border-y
+              py-4
+              ${summaryClass}
+            `}
+          >
+            <span
+              className={`
+                text-sm
+                ${mutedClass}
+              `}
+            >
               {quantity} ×{" "}
               {formatPrice(pricePaise)}
             </span>
 
-            <span className="text-sm font-semibold">
+            <span
+              className={`
+                bg-transparent
+                text-sm
+                font-semibold
+                ${headingClass}
+              `}
+            >
               {formatPrice(totalPrice)}
             </span>
           </div>
         )}
 
-      {/* Add to cart */}
+      {/* =====================================================
+          ADD TO CART
+      ====================================================== */}
 
       <div className="mt-6">
         {selectedVariant &&
@@ -353,7 +623,20 @@ export default function ProductPurchase({
           <button
             type="button"
             disabled
-            className="h-14 w-full cursor-not-allowed rounded-full bg-black/10 px-6 text-sm font-semibold text-black/30"
+            className={`
+              h-14
+              w-full
+              cursor-not-allowed
+              rounded-full
+              px-6
+              text-sm
+              font-semibold
+              ${
+                oceanMode
+                  ? "border border-[#7ee7f4]/7 bg-[#05252e]/50 text-[#a8d9e1]/25"
+                  : "bg-black/10 text-black/30"
+              }
+            `}
           >
             {selectedVariant
               ? "Sold out"
@@ -364,7 +647,9 @@ export default function ProductPurchase({
         )}
       </div>
 
-      {/* Buy now */}
+      {/* =====================================================
+          BUY NOW
+      ====================================================== */}
 
       <button
         type="button"
@@ -374,16 +659,63 @@ export default function ProductPurchase({
           availableStock <= 0 ||
           buyingNow
         }
-        className="mt-3 h-14 w-full rounded-full border border-black px-6 text-sm font-semibold transition-all hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:border-black/10 disabled:text-black/25 disabled:hover:bg-white disabled:hover:text-black/25"
+        className={`
+          mt-3
+          h-14
+          w-full
+          rounded-full
+          border
+          px-6
+          text-sm
+          font-semibold
+          transition-all
+          duration-300
+
+          ${
+            oceanMode
+              ? `
+                border-[#7ee7f4]/40
+                bg-transparent
+                text-[#dff9fc]
+                hover:border-[#7ee7f4]
+                hover:bg-[#7ee7f4]
+                hover:text-[#03242d]
+                hover:shadow-[0_10px_28px_rgba(0,0,0,0.28),0_0_24px_rgba(126,231,244,0.12)]
+              `
+              : `
+                border-black
+                bg-white
+                text-black
+                hover:bg-black
+                hover:text-white
+              `
+          }
+
+          disabled:cursor-not-allowed
+          disabled:border-black/10
+          disabled:text-black/25
+          disabled:hover:bg-transparent
+          disabled:hover:text-black/25
+        `}
       >
         {buyingNow
           ? "Taking you to checkout..."
           : "Buy it now"}
       </button>
 
-      {/* Reassurance */}
+      {/* =====================================================
+          REASSURANCE
+      ====================================================== */}
 
-      <p className="mt-4 text-center text-xs leading-5 text-black/35">
+      <p
+        className={`
+          mt-4
+          text-center
+          text-xs
+          leading-5
+          ${mutedClass}
+        `}
+      >
         Secure checkout · Carefully packed · Customer support
       </p>
     </div>

@@ -88,12 +88,6 @@ function PaymentPageContent() {
       setCart(getCart());
 
       try {
-        /*
-         * -----------------------------------------------------
-         * RESTORE SERVER-CALCULATED ORDER
-         * -----------------------------------------------------
-         */
-
         const storedOrder =
           sessionStorage.getItem(
             "coastal-kits-order",
@@ -160,12 +154,6 @@ function PaymentPageContent() {
           }
         }
 
-        /*
-         * -----------------------------------------------------
-         * COUPON
-         * -----------------------------------------------------
-         */
-
         const storedCoupon =
           sessionStorage.getItem(
             "coastal-kits-coupon",
@@ -178,12 +166,6 @@ function PaymentPageContent() {
               .toUpperCase(),
           );
         }
-
-        /*
-         * -----------------------------------------------------
-         * C-SHELL BALANCE
-         * -----------------------------------------------------
-         */
 
         const balanceResponse =
           await fetch(
@@ -228,7 +210,7 @@ function PaymentPageContent() {
 
   /*
    * =========================================================
-   * FALLBACK CART SUBTOTAL
+   * CART SUBTOTAL
    * =========================================================
    */
 
@@ -243,7 +225,7 @@ function PaymentPageContent() {
 
   /*
    * =========================================================
-   * SERVER-CALCULATED VALUES
+   * SERVER VALUES
    * =========================================================
    */
 
@@ -261,9 +243,6 @@ function PaymentPageContent() {
       subtotal,
     );
 
-  /*
-   * Delivery fee calculated by the server.
-   */
   const shippingPaise =
     Math.max(
       0,
@@ -271,9 +250,6 @@ function PaymentPageContent() {
         0,
     );
 
-  /*
-   * GST calculated by the server.
-   */
   const taxPaise =
     Math.max(
       0,
@@ -281,24 +257,6 @@ function PaymentPageContent() {
         0,
     );
 
-  /*
-   * This is the total BEFORE C-Shells.
-   *
-   * It already contains:
-   *
-   * Subtotal
-   * - Coupon discount
-   * + Shipping
-   * + GST (if prices exclude GST)
-   *
-   * OR
-   *
-   * Subtotal
-   * - Coupon discount
-   * + Shipping
-   *
-   * when GST is already included in product prices.
-   */
   const total =
     orderSummary?.totalPaise ??
     Math.max(
@@ -313,8 +271,6 @@ function PaymentPageContent() {
    * =========================================================
    * C-SHELL CALCULATION
    * =========================================================
-   *
-   * Always leave at least ₹1 for Razorpay.
    */
 
   const maxShellDiscountPaise =
@@ -431,7 +387,7 @@ function PaymentPageContent() {
 
   /*
    * =========================================================
-   * LOAD RAZORPAY
+   * RAZORPAY
    * =========================================================
    */
 
@@ -509,10 +465,6 @@ function PaymentPageContent() {
     setPaying(true);
 
     try {
-      /*
-       * Load Razorpay.
-       */
-
       if (
         !(await loadRazorpayScript())
       ) {
@@ -520,12 +472,6 @@ function PaymentPageContent() {
           "Unable to load Razorpay. Please check your internet connection and try again.",
         );
       }
-
-      /*
-       * Create Razorpay order.
-       *
-       * The server remains authoritative.
-       */
 
       const createResponse =
         await fetch(
@@ -584,10 +530,6 @@ function PaymentPageContent() {
         );
       }
 
-      /*
-       * Razorpay.
-       */
-
       const razorpay =
         new window.Razorpay({
           key:
@@ -620,7 +562,7 @@ function PaymentPageContent() {
           },
 
           theme: {
-            color: "#000000",
+            color: "#087083",
           },
 
           modal: {
@@ -633,10 +575,6 @@ function PaymentPageContent() {
               paymentResponse: any,
             ) => {
               try {
-                /*
-                 * Verify payment.
-                 */
-
                 const verifyResponse =
                   await fetch(
                     "/api/payments/verify",
@@ -682,10 +620,6 @@ function PaymentPageContent() {
                   );
                 }
 
-                /*
-                 * C-Shell redemption is server-side.
-                 */
-
                 if (
                   requestedShellDiscountPaise >
                     0 &&
@@ -697,10 +631,6 @@ function PaymentPageContent() {
                     verifyData,
                   );
                 }
-
-                /*
-                 * Success.
-                 */
 
                 window.location.assign(
                   `/checkout/success?orderId=${encodeURIComponent(
@@ -726,10 +656,6 @@ function PaymentPageContent() {
               }
             },
         });
-
-      /*
-       * Payment failed.
-       */
 
       razorpay.on(
         "payment.failed",
@@ -776,18 +702,20 @@ function PaymentPageContent() {
 
   if (!loaded) {
     return (
-      <main className="min-h-screen bg-[#f7f7f5]">
+      <main className="payment-page min-h-screen bg-[#f7f7f5]">
         <div className="mx-auto max-w-[1200px] px-5 py-10 sm:px-8 lg:px-10 lg:py-16">
-          <div className="h-4 w-28 animate-pulse rounded bg-black/[0.06] motion-reduce:animate-none" />
+          <div className="payment-skeleton h-4 w-28 animate-pulse rounded bg-black/[0.06] motion-reduce:animate-none" />
 
-          <div className="mt-9 h-12 w-72 max-w-full animate-pulse rounded bg-black/[0.06] motion-reduce:animate-none" />
+          <div className="payment-skeleton mt-9 h-12 w-72 max-w-full animate-pulse rounded bg-black/[0.06] motion-reduce:animate-none" />
 
           <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_380px]">
-            <div className="h-[520px] animate-pulse rounded-[22px] bg-white motion-reduce:animate-none" />
+            <div className="payment-loading-card h-[520px] animate-pulse rounded-[22px] bg-white motion-reduce:animate-none" />
 
-            <div className="h-[420px] animate-pulse rounded-[22px] bg-white motion-reduce:animate-none" />
+            <div className="payment-loading-card h-[420px] animate-pulse rounded-[22px] bg-white motion-reduce:animate-none" />
           </div>
         </div>
+
+        <PaymentOceanStyles />
       </main>
     );
   }
@@ -800,23 +728,24 @@ function PaymentPageContent() {
 
   if (!orderId) {
     return (
-      <main className="min-h-screen bg-[#f7f7f5] text-black">
-        <div className="mx-auto flex min-h-[72vh] max-w-[700px] flex-col items-center justify-center px-6 py-20 text-center">
-          <div className="flex items-center gap-3">
-            <span className="h-px w-7 bg-black/25" />
+      <main className="payment-page min-h-screen bg-[#f7f7f5] text-black">
+        <div className="flex min-h-[72vh] flex-col items-center justify-center px-6 py-20 text-center">
 
-            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-black/40">
+          <div className="flex items-center gap-3">
+            <span className="payment-line h-px w-7 bg-black/25" />
+
+            <p className="payment-muted text-[10px] font-semibold uppercase tracking-[0.28em] text-black/40">
               Coastal Kits
             </p>
 
-            <span className="h-px w-7 bg-black/25" />
+            <span className="payment-line h-px w-7 bg-black/25" />
           </div>
 
-          <h1 className="mt-6 text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">
+          <h1 className="payment-heading mt-6 text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">
             Payment session not found.
           </h1>
 
-          <p className="mt-4 max-w-md text-sm leading-6 text-black/45">
+          <p className="payment-description mt-4 max-w-md text-sm leading-6 text-black/45">
             Your payment session could not be
             restored. Please return to checkout
             and continue again.
@@ -824,7 +753,7 @@ function PaymentPageContent() {
 
           <Link
             href="/checkout"
-            className="group mt-8 inline-flex h-12 items-center justify-center rounded-full bg-black px-7 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-black/90 hover:shadow-[0_10px_30px_rgba(0,0,0,0.14)] focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-4 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            className="payment-primary-button group mt-8 inline-flex h-12 items-center justify-center rounded-full bg-black px-7 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-black/90 hover:shadow-[0_10px_30px_rgba(0,0,0,0.14)] focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-4 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           >
             Back to Checkout
 
@@ -836,6 +765,8 @@ function PaymentPageContent() {
             </span>
           </Link>
         </div>
+
+        <PaymentOceanStyles />
       </main>
     );
   }
@@ -847,13 +778,19 @@ function PaymentPageContent() {
    */
 
   return (
-    <main className="min-h-screen bg-[#f7f7f5] text-black">
+    <main className="payment-page min-h-screen bg-[#f7f7f5] text-black">
+
       <div className="mx-auto max-w-[1240px] px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-14 xl:py-16">
-        {/* Header */}
-        <header className="border-b border-black/[0.09] pb-8 sm:pb-10">
+
+        {/* =================================================
+            HEADER
+        ================================================= */}
+
+        <header className="payment-header border-b border-black/[0.09] pb-8 sm:pb-10">
+
           <nav
             aria-label="Checkout progress"
-            className="flex items-center gap-2 text-[11px] font-medium text-black/35"
+            className="payment-nav flex items-center gap-2 text-[11px] font-medium text-black/35"
           >
             <Link
               href="/cart"
@@ -873,65 +810,80 @@ function PaymentPageContent() {
 
             <span aria-hidden="true">/</span>
 
-            <span className="text-black/70">
+            <span className="payment-nav-current text-black/70">
               Payment
             </span>
           </nav>
 
           <div className="mt-8 max-w-2xl">
-            <div className="flex items-center gap-3">
-              <span className="h-px w-7 bg-black/30" />
 
-              <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-black/45">
+            <div className="flex items-center gap-3">
+              <span className="payment-line h-px w-7 bg-black/30" />
+
+              <p className="payment-eyebrow text-[10px] font-semibold uppercase tracking-[0.28em] text-black/45">
                 Coastal Kits
               </p>
             </div>
 
-            <h1 className="mt-4 text-[2.5rem] font-semibold leading-[0.98] tracking-[-0.045em] sm:text-5xl lg:text-[3.5rem]">
+            <h1 className="payment-heading mt-4 bg-transparent text-[2.5rem] font-semibold leading-[0.98] tracking-[-0.045em] sm:text-5xl lg:text-[3.5rem]">
               Complete your order.
             </h1>
 
-            <p className="mt-4 max-w-xl text-sm leading-6 text-black/45 sm:text-[15px]">
+            <p className="payment-description mt-4 max-w-xl text-sm leading-6 text-black/45 sm:text-[15px]">
               Your order has been prepared. Choose
               your payment method to complete your
               purchase.
             </p>
+
           </div>
         </header>
 
+
+        {/* =================================================
+            CONTENT
+        ================================================= */}
+
         <div className="mt-8 grid gap-8 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_370px] lg:items-start xl:gap-12">
-          {/* Payment */}
+
+          {/* =================================================
+              PAYMENT CARD
+          ================================================= */}
+
           <section
             aria-labelledby="payment-heading"
-            className="rounded-[22px] bg-white p-6 shadow-[0_8px_35px_rgba(0,0,0,0.035)] sm:p-8 lg:p-9"
+            className="payment-card rounded-[22px] bg-white p-6 shadow-[0_8px_35px_rgba(0,0,0,0.035)] sm:p-8 lg:p-9"
           >
+
             <div className="flex items-start justify-between gap-6">
+
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-black/30">
+
+                <p className="payment-card-eyebrow text-[10px] font-semibold uppercase tracking-[0.2em] text-black/30">
                   Step 3
                 </p>
 
                 <h2
                   id="payment-heading"
-                  className="mt-2 text-xl font-semibold tracking-[-0.025em]"
+                  className="payment-card-title mt-2 text-xl font-semibold tracking-[-0.025em]"
                 >
                   Payment method
                 </h2>
 
-                <p className="mt-1.5 max-w-md text-sm leading-5 text-black/45">
+                <p className="payment-card-description mt-1.5 max-w-md text-sm leading-5 text-black/45">
                   Secure online payment powered by
                   Razorpay.
                 </p>
+
               </div>
 
               <div
                 aria-hidden="true"
-                className="hidden h-9 w-9 items-center justify-center rounded-full bg-black/[0.045] sm:flex"
+                className="payment-lock-icon hidden h-9 w-9 items-center justify-center rounded-full bg-black/[0.045] sm:flex"
               >
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
-                  className="h-4 w-4 text-black/55"
+                  className="h-4 w-4"
                 >
                   <path
                     d="M7 10V8a5 5 0 0 1 10 0v2M6 10h12v9H6v-9Z"
@@ -942,13 +894,22 @@ function PaymentPageContent() {
                   />
                 </svg>
               </div>
+
             </div>
 
-            {/* Online payment */}
-            <div className="mt-7 rounded-[17px] border border-black bg-black/[0.018] p-5 sm:p-6">
+
+            {/* =================================================
+                ONLINE PAYMENT
+            ================================================= */}
+
+            <div className="payment-method mt-7 rounded-[17px] border border-black bg-black/[0.018] p-5 sm:p-6">
+
               <div className="flex items-center justify-between gap-5">
+
                 <div className="flex min-w-0 items-center gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black text-white">
+
+                  <div className="payment-method-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black text-white">
+
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
@@ -962,35 +923,47 @@ function PaymentPageContent() {
                         strokeLinejoin="round"
                       />
                     </svg>
+
                   </div>
 
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold">
+
+                    <p className="payment-method-title text-sm font-semibold">
                       Online Payment
                     </p>
 
-                    <p className="mt-1 text-xs leading-5 text-black/45">
+                    <p className="payment-method-description mt-1 text-xs leading-5 text-black/45">
                       UPI, cards, net banking and
                       other supported payment methods.
                     </p>
+
                   </div>
+
                 </div>
 
                 <div
                   aria-label="Online payment selected"
-                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-black"
+                  className="payment-radio flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-black"
                 >
-                  <div className="h-2.5 w-2.5 rounded-full bg-black" />
+                  <div className="payment-radio-dot h-2.5 w-2.5 rounded-full bg-black" />
                 </div>
+
               </div>
             </div>
 
-            {/* C-Shells */}
+
+            {/* =================================================
+                C-SHELLS
+            ================================================= */}
+
             {shellBalancePaise > 0 && (
-              <div className="mt-5 rounded-[18px] border border-black/[0.09] bg-white p-5 sm:p-6">
+              <div className="shell-card mt-5 rounded-[18px] border border-black/[0.09] bg-white p-5 sm:p-6">
+
                 <div className="flex items-start justify-between gap-5">
+
                   <div className="flex min-w-0 items-start gap-3.5">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f4f4f1] ring-1 ring-inset ring-black/[0.04]">
+
+                    <div className="shell-icon flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f4f4f1] ring-1 ring-inset ring-black/[0.04]">
                       <img
                         src="/seashell.jpg"
                         alt="C-Shell"
@@ -999,13 +972,14 @@ function PaymentPageContent() {
                     </div>
 
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold">
+
+                      <p className="shell-title text-sm font-semibold">
                         Use C-Shells
                       </p>
 
-                      <p className="mt-1 max-w-sm text-xs leading-5 text-black/45">
+                      <p className="shell-description mt-1 max-w-sm text-xs leading-5 text-black/45">
                         You have{" "}
-                        <span className="font-semibold text-black">
+                        <span className="shell-balance font-semibold text-black">
                           {formatPrice(
                             shellBalancePaise,
                           )}
@@ -1013,19 +987,19 @@ function PaymentPageContent() {
                         C-Shells available to use
                         on this order.
                       </p>
+
                     </div>
+
                   </div>
 
                   <button
                     type="button"
-                    onClick={
-                      toggleShells
-                    }
+                    onClick={toggleShells}
                     disabled={
                       maxShellDiscountPaise <=
                       0
                     }
-                    className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/25 focus-visible:ring-offset-2 ${
+                    className={`shell-toggle relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/25 focus-visible:ring-offset-2 ${
                       useShells
                         ? "bg-black"
                         : "bg-black/15"
@@ -1041,25 +1015,32 @@ function PaymentPageContent() {
                       }`}
                     />
                   </button>
+
                 </div>
 
+
                 {useShells && (
-                  <div className="mt-5 rounded-[15px] bg-[#f7f7f5] p-4 sm:p-5">
+                  <div className="shell-amount-box mt-5 rounded-[15px] bg-[#f7f7f5] p-4 sm:p-5">
+
                     <div className="flex items-center justify-between gap-4">
-                      <p className="text-xs font-medium text-black/50">
+
+                      <p className="shell-label text-xs font-medium text-black/50">
                         C-Shell discount
                       </p>
 
-                      <p className="text-sm font-semibold">
+                      <p className="shell-discount text-sm font-semibold">
                         -
                         {formatPrice(
                           safeShellsToUsePaise,
                         )}
                       </p>
+
                     </div>
 
                     <div className="mt-4 flex items-center gap-2.5 sm:gap-3">
+
                       <div className="relative flex-1">
+
                         <img
                           src="/seashell.jpg"
                           alt=""
@@ -1086,9 +1067,10 @@ function PaymentPageContent() {
                                 .value,
                             )
                           }
-                          className="h-11 w-full rounded-xl border border-black/[0.1] bg-white pl-10 pr-3 text-sm outline-none transition-colors duration-200 placeholder:text-black/25 focus:border-black focus:ring-1 focus:ring-black"
+                          className="shell-input h-11 w-full rounded-xl border border-black/[0.1] bg-white pl-10 pr-3 text-sm outline-none transition-colors duration-200 placeholder:text-black/25 focus:border-black focus:ring-1 focus:ring-black"
                           aria-label="C-Shell amount to use"
                         />
+
                       </div>
 
                       <button
@@ -1103,35 +1085,45 @@ function PaymentPageContent() {
                               0,
                           );
                         }}
-                        className="h-11 shrink-0 rounded-xl border border-black/[0.1] px-3.5 text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors duration-200 hover:border-black focus:outline-none focus-visible:ring-2 focus-visible:ring-black/25 sm:px-4"
+                        className="shell-all-button h-11 shrink-0 rounded-xl border border-black/[0.1] px-3.5 text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors duration-200 hover:border-black focus:outline-none focus-visible:ring-2 focus-visible:ring-black/25 sm:px-4"
                       >
                         Use all
                       </button>
+
                     </div>
 
                     <div className="mt-3 flex items-center justify-between gap-4">
-                      <p className="text-[11px] leading-5 text-black/35">
+
+                      <p className="shell-help text-[11px] leading-5 text-black/35">
                         Maximum available for this
                         order
                       </p>
 
-                      <p className="text-[11px] font-medium text-black/45">
+                      <p className="shell-help-value text-[11px] font-medium text-black/45">
                         {formatPrice(
                           maxShellDiscountPaise,
                         )}
                       </p>
+
                     </div>
+
                   </div>
                 )}
+
               </div>
             )}
 
-            {/* Error */}
+
+            {/* =================================================
+                ERROR
+            ================================================= */}
+
             {error && (
               <div
                 role="alert"
-                className="mt-6 flex items-start gap-3 rounded-[14px] border border-red-200 bg-red-50 px-4 py-3.5 text-sm text-red-700"
+                className="payment-error mt-6 flex items-start gap-3 rounded-[14px] border border-red-200 bg-red-50 px-4 py-3.5 text-sm text-red-700"
               >
+
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -1144,6 +1136,7 @@ function PaymentPageContent() {
                     stroke="currentColor"
                     strokeWidth="1.6"
                   />
+
                   <path
                     d="M12 8v4M12 16h.01"
                     stroke="currentColor"
@@ -1155,10 +1148,15 @@ function PaymentPageContent() {
                 <p className="leading-5">
                   {error}
                 </p>
+
               </div>
             )}
 
-            {/* Pay */}
+
+            {/* =================================================
+                PAY
+            ================================================= */}
+
             <button
               type="button"
               onClick={
@@ -1168,8 +1166,9 @@ function PaymentPageContent() {
                 paying ||
                 !orderSummary
               }
-              className="group mt-7 inline-flex h-14 w-full items-center justify-center rounded-full bg-black px-7 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-black/90 hover:shadow-[0_12px_32px_rgba(0,0,0,0.16)] focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-4 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0 disabled:hover:shadow-none motion-reduce:transition-none"
+              className="payment-button group mt-7 inline-flex h-14 w-full items-center justify-center rounded-full bg-black px-7 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-black/90 hover:shadow-[0_12px_32px_rgba(0,0,0,0.16)] focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-4 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0 disabled:hover:shadow-none motion-reduce:transition-none"
             >
+
               <span>
                 {paying
                   ? "Processing…"
@@ -1186,9 +1185,12 @@ function PaymentPageContent() {
                   →
                 </span>
               )}
+
             </button>
 
-            <div className="mt-5 flex items-center justify-center gap-2 text-[10px] uppercase tracking-[0.14em] text-black/30">
+
+            <div className="secure-payment mt-5 flex items-center justify-center gap-2 text-[10px] uppercase tracking-[0.14em] text-black/30">
+
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -1204,48 +1206,68 @@ function PaymentPageContent() {
               </svg>
 
               Secure payment
+
             </div>
+
           </section>
 
-          {/* Order Summary */}
+
+          {/* =================================================
+              ORDER SUMMARY
+          ================================================= */}
+
           <aside className="h-fit lg:sticky lg:top-6">
-            <div className="rounded-[22px] bg-white p-6 shadow-[0_8px_35px_rgba(0,0,0,0.035)] sm:p-8">
+
+            <div className="order-summary rounded-[22px] bg-white p-6 shadow-[0_8px_35px_rgba(0,0,0,0.035)] sm:p-8">
+
               <div className="flex items-start justify-between gap-5">
+
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-black/30">
+
+                  <p className="summary-eyebrow text-[10px] font-semibold uppercase tracking-[0.2em] text-black/30">
                     Review
                   </p>
 
-                  <h2 className="mt-2 text-xl font-semibold tracking-[-0.025em]">
+                  <h2 className="summary-title mt-2 text-xl font-semibold tracking-[-0.025em]">
                     Order summary
                   </h2>
+
                 </div>
 
                 {orderSummary?.orderNumber && (
-                  <span className="pt-1 text-[10px] font-medium uppercase tracking-[0.12em] text-black/30">
+                  <span className="summary-order-number pt-1 text-[10px] font-medium uppercase tracking-[0.12em] text-black/30">
                     #{orderSummary.orderNumber}
                   </span>
                 )}
+
               </div>
 
+
               <div className="mt-7 space-y-4 text-sm">
+
                 {/* Subtotal */}
+
                 <div className="flex justify-between gap-4">
-                  <span className="text-black/45">
+
+                  <span className="summary-muted text-black/45">
                     Subtotal
                   </span>
 
-                  <span className="font-medium">
+                  <span className="summary-value font-medium">
                     {formatPrice(
                       subtotal,
                     )}
                   </span>
+
                 </div>
 
+
                 {/* Coupon */}
+
                 {discountPaise > 0 && (
                   <div className="flex justify-between gap-4">
-                    <span className="min-w-0 text-black/45">
+
+                    <span className="summary-muted min-w-0 text-black/45">
                       Discount
                       {couponCode
                         ? ` (${couponCode})`
@@ -1258,20 +1280,25 @@ function PaymentPageContent() {
                         discountPaise,
                       )}
                     </span>
+
                   </div>
                 )}
 
+
                 {/* GST */}
+
                 <div className="flex justify-between gap-4">
+
                   <div>
-                    <span className="text-black/45">
+
+                    <span className="summary-muted text-black/45">
                       GST
                     </span>
 
                     {orderSummary &&
                       orderSummary.gstRate >
                         0 && (
-                        <span className="ml-1 text-[11px] text-black/30">
+                        <span className="summary-gst-rate ml-1 text-[11px] text-black/30">
                           (
                           {
                             orderSummary.gstRate
@@ -1279,46 +1306,57 @@ function PaymentPageContent() {
                           %)
                         </span>
                       )}
+
                   </div>
 
-                  <span className="shrink-0">
+                  <span className="summary-value shrink-0">
                     {taxPaise > 0
                       ? formatPrice(
                           taxPaise,
                         )
                       : "₹0"}
                   </span>
+
                 </div>
 
-                {/* GST Included Note */}
+
+                {/* GST included */}
+
                 {orderSummary
                   ?.pricesIncludeGst && (
-                  <p className="-mt-2 text-[10px] leading-5 text-black/35">
+                  <p className="summary-note -mt-2 text-[10px] leading-5 text-black/35">
                     GST is already included in
                     the product prices.
                   </p>
                 )}
 
+
                 {/* Shipping */}
+
                 <div className="flex justify-between gap-4">
-                  <span className="text-black/45">
+
+                  <span className="summary-muted text-black/45">
                     Standard delivery
                   </span>
 
-                  <span className="shrink-0">
+                  <span className="summary-value shrink-0">
                     {shippingPaise > 0
                       ? formatPrice(
                           shippingPaise,
                         )
                       : "Free"}
                   </span>
+
                 </div>
 
+
                 {/* C-Shell */}
+
                 {requestedShellDiscountPaise >
                   0 && (
                   <div className="flex justify-between gap-4">
-                    <span className="text-black/45">
+
+                    <span className="summary-muted text-black/45">
                       C-Shells
                     </span>
 
@@ -1328,39 +1366,56 @@ function PaymentPageContent() {
                         requestedShellDiscountPaise,
                       )}
                     </span>
+
                   </div>
                 )}
 
+
                 {/* Final total */}
-                <div className="mt-2 border-t border-black/[0.09] pt-5">
+
+                <div className="summary-total mt-2 border-t border-black/[0.09] pt-5">
+
                   <div className="flex items-end justify-between gap-5">
+
                     <div>
-                      <p className="text-sm font-semibold">
+
+                      <p className="summary-total-label text-sm font-semibold">
                         Total
                       </p>
 
-                      <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-black/30">
+                      <p className="summary-inr mt-1 text-[10px] uppercase tracking-[0.12em] text-black/30">
                         INR
                       </p>
+
                     </div>
 
-                    <span className="text-2xl font-semibold tracking-[-0.035em]">
+                    <span className="summary-total-value text-2xl font-semibold tracking-[-0.035em]">
                       {formatPrice(
                         finalTotal,
                       )}
                     </span>
+
                   </div>
+
                 </div>
+
               </div>
 
-              {/* Trust note */}
-              <div className="mt-7 border-t border-black/[0.08] pt-5">
+
+              {/* =================================================
+                  TRUST NOTE
+              ================================================= */}
+
+              <div className="summary-trust mt-7 border-t border-black/[0.08] pt-5">
+
                 <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-black/[0.045]">
+
+                  <div className="summary-trust-icon mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-black/[0.045]">
+
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
-                      className="h-3.5 w-3.5 text-black/55"
+                      className="h-3.5 w-3.5"
                     >
                       <path
                         d="M7 10V8a5 5 0 0 1 10 0v2M6 10h12v9H6v-9Z"
@@ -1370,36 +1425,668 @@ function PaymentPageContent() {
                         strokeLinejoin="round"
                       />
                     </svg>
+
                   </div>
 
-                  <p className="text-[11px] leading-5 text-black/40">
+                  <p className="summary-trust-text text-[11px] leading-5 text-black/40">
                     Your payment is securely processed
                     through Razorpay. Coastal Kits never
                     stores your card details.
                   </p>
+
                 </div>
+
               </div>
+
             </div>
 
-            <p className="mt-5 px-2 text-center text-[10px] uppercase tracking-[0.14em] text-black/25">
+
+            <p className="payment-footer-note mt-5 px-2 text-center text-[10px] uppercase tracking-[0.14em] text-black/25">
               Where every thread has a story.
             </p>
+
           </aside>
+
         </div>
       </div>
+
+      <PaymentOceanStyles />
+
     </main>
   );
 }
+
+
+/*
+ * ===========================================================
+ * OCEAN MODE
+ * ===========================================================
+ *
+ * IMPORTANT:
+ *
+ * The heading/header area stays TRANSPARENT.
+ *
+ * We do not put a dark rectangular background behind:
+ *
+ * "Complete your order."
+ *
+ * The entire page sits directly on the ocean background.
+ * ===========================================================
+ */
+
+function PaymentOceanStyles() {
+  return (
+    <style
+      dangerouslySetInnerHTML={{
+        __html: `
+          /*
+           * =================================================
+           * MAIN PAGE
+           * =================================================
+           */
+
+          .ocean-mode .payment-page {
+            background:
+              linear-gradient(
+                180deg,
+                #031a21 0%,
+                #062832 48%,
+                #031a21 100%
+              ) !important;
+
+            color: #ecfeff !important;
+          }
+
+
+          /*
+           * =================================================
+           * HEADER
+           *
+           * Completely transparent.
+           * =================================================
+           */
+
+          .ocean-mode .payment-header {
+            background: transparent !important;
+            border-color:
+              rgba(103, 232, 249, 0.10) !important;
+            box-shadow: none !important;
+          }
+
+          .ocean-mode .payment-nav {
+            color:
+              rgba(165, 243, 252, 0.36) !important;
+          }
+
+          .ocean-mode .payment-nav a:hover {
+            color:
+              #a5f3fc !important;
+          }
+
+          .ocean-mode .payment-nav-current {
+            color:
+              rgba(207, 250, 254, 0.70) !important;
+          }
+
+          .ocean-mode .payment-line {
+            background:
+              rgba(34, 211, 238, 0.65) !important;
+
+            box-shadow:
+              0 0 12px
+              rgba(34, 211, 238, 0.35);
+          }
+
+          .ocean-mode .payment-eyebrow {
+            color:
+              rgba(103, 232, 249, 0.52) !important;
+          }
+
+          .ocean-mode .payment-heading {
+            background: transparent !important;
+            color:
+              #effcff !important;
+
+            box-shadow: none !important;
+          }
+
+          .ocean-mode .payment-description {
+            color:
+              rgba(220, 247, 250, 0.44) !important;
+          }
+
+
+          /*
+           * =================================================
+           * PAYMENT CARD
+           * =================================================
+           */
+
+          .ocean-mode .payment-card {
+            background:
+              linear-gradient(
+                145deg,
+                rgba(7, 44, 53, 0.98),
+                rgba(4, 31, 39, 0.98)
+              ) !important;
+
+            border:
+              1px solid
+              rgba(103, 232, 249, 0.10) !important;
+
+            box-shadow:
+              0 20px 55px
+              rgba(0, 0, 0, 0.20) !important;
+          }
+
+          .ocean-mode .payment-card-eyebrow {
+            color:
+              rgba(103, 232, 249, 0.45) !important;
+          }
+
+          .ocean-mode .payment-card-title {
+            color:
+              #effcff !important;
+          }
+
+          .ocean-mode .payment-card-description {
+            color:
+              rgba(220, 247, 250, 0.42) !important;
+          }
+
+          .ocean-mode .payment-lock-icon {
+            background:
+              rgba(103, 232, 249, 0.07) !important;
+
+            color:
+              rgba(165, 243, 252, 0.60) !important;
+          }
+
+
+          /*
+           * =================================================
+           * ONLINE PAYMENT METHOD
+           * =================================================
+           */
+
+          .ocean-mode .payment-method {
+            background:
+              rgba(6, 42, 51, 0.70) !important;
+
+            border-color:
+              rgba(103, 232, 249, 0.30) !important;
+          }
+
+          .ocean-mode .payment-method-icon {
+            background:
+              linear-gradient(
+                135deg,
+                #087083,
+                #075968
+              ) !important;
+
+            color:
+              #ecfeff !important;
+
+            box-shadow:
+              0 0 18px
+              rgba(34, 211, 238, 0.10);
+          }
+
+          .ocean-mode .payment-method-title {
+            color:
+              #effcff !important;
+          }
+
+          .ocean-mode .payment-method-description {
+            color:
+              rgba(220, 247, 250, 0.42) !important;
+          }
+
+          .ocean-mode .payment-radio {
+            border-color:
+              #67e8f9 !important;
+          }
+
+          .ocean-mode .payment-radio-dot {
+            background:
+              #22d3ee !important;
+
+            box-shadow:
+              0 0 10px
+              rgba(34, 211, 238, 0.50);
+          }
+
+
+          /*
+           * =================================================
+           * C-SHELL CARD
+           * =================================================
+           */
+
+          .ocean-mode .shell-card {
+            background:
+              rgba(5, 36, 44, 0.90) !important;
+
+            border-color:
+              rgba(103, 232, 249, 0.11) !important;
+          }
+
+          .ocean-mode .shell-icon {
+            background:
+              rgba(103, 232, 249, 0.07) !important;
+
+            box-shadow:
+              inset 0 0 0 1px
+              rgba(103, 232, 249, 0.07);
+          }
+
+          .ocean-mode .shell-title {
+            color:
+              #effcff !important;
+          }
+
+          .ocean-mode .shell-description {
+            color:
+              rgba(220, 247, 250, 0.43) !important;
+          }
+
+          .ocean-mode .shell-balance {
+            color:
+              #a5f3fc !important;
+          }
+
+
+          /*
+           * =================================================
+           * C-SHELL TOGGLE
+           * =================================================
+           */
+
+          .ocean-mode .shell-toggle {
+            background:
+              rgba(103, 232, 249, 0.14) !important;
+          }
+
+          .ocean-mode .shell-toggle[aria-pressed="true"] {
+            background:
+              #087083 !important;
+
+            box-shadow:
+              0 0 16px
+              rgba(34, 211, 238, 0.15);
+          }
+
+
+          /*
+           * =================================================
+           * C-SHELL AMOUNT
+           * =================================================
+           */
+
+          .ocean-mode .shell-amount-box {
+            background:
+              rgba(3, 26, 33, 0.72) !important;
+          }
+
+          .ocean-mode .shell-label {
+            color:
+              rgba(207, 250, 254, 0.48) !important;
+          }
+
+          .ocean-mode .shell-discount {
+            color:
+              #a5f3fc !important;
+          }
+
+          .ocean-mode .shell-input {
+            background:
+              rgba(7, 47, 56, 0.90) !important;
+
+            border-color:
+              rgba(103, 232, 249, 0.13) !important;
+
+            color:
+              #effcff !important;
+          }
+
+          .ocean-mode .shell-input:focus {
+            border-color:
+              rgba(103, 232, 249, 0.55) !important;
+
+            box-shadow:
+              0 0 0 1px
+              rgba(34, 211, 238, 0.18) !important;
+          }
+
+          .ocean-mode .shell-all-button {
+            color:
+              rgba(207, 250, 254, 0.55) !important;
+
+            border-color:
+              rgba(103, 232, 249, 0.13) !important;
+          }
+
+          .ocean-mode .shell-all-button:hover {
+            color:
+              #a5f3fc !important;
+
+            border-color:
+              rgba(103, 232, 249, 0.40) !important;
+          }
+
+          .ocean-mode .shell-help {
+            color:
+              rgba(220, 247, 250, 0.30) !important;
+          }
+
+          .ocean-mode .shell-help-value {
+            color:
+              rgba(165, 243, 252, 0.48) !important;
+          }
+
+
+          /*
+           * =================================================
+           * ERROR
+           * =================================================
+           */
+
+          .ocean-mode .payment-error {
+            background:
+              rgba(127, 29, 29, 0.18) !important;
+
+            border-color:
+              rgba(248, 113, 113, 0.25) !important;
+
+            color:
+              #fecaca !important;
+          }
+
+
+          /*
+           * =================================================
+           * PAY BUTTON
+           * =================================================
+           */
+
+          .ocean-mode .payment-button,
+          .ocean-mode .payment-primary-button {
+            background:
+              linear-gradient(
+                135deg,
+                #087083,
+                #075968
+              ) !important;
+
+            color:
+              #ecfeff !important;
+
+            box-shadow:
+              0 12px 32px
+              rgba(0, 0, 0, 0.22),
+              0 0 22px
+              rgba(34, 211, 238, 0.06) !important;
+          }
+
+          .ocean-mode .payment-button:hover,
+          .ocean-mode .payment-primary-button:hover {
+            background:
+              linear-gradient(
+                135deg,
+                #0a8195,
+                #086778
+              ) !important;
+
+            box-shadow:
+              0 16px 36px
+              rgba(0, 0, 0, 0.28),
+              0 0 28px
+              rgba(34, 211, 238, 0.12) !important;
+          }
+
+
+          /*
+           * =================================================
+           * SECURE PAYMENT
+           * =================================================
+           */
+
+          .ocean-mode .secure-payment {
+            color:
+              rgba(165, 243, 252, 0.32) !important;
+          }
+
+
+          /*
+           * =================================================
+           * ORDER SUMMARY
+           * =================================================
+           */
+
+          .ocean-mode .order-summary {
+            background:
+              linear-gradient(
+                145deg,
+                rgba(7, 44, 53, 0.98),
+                rgba(4, 31, 39, 0.98)
+              ) !important;
+
+            border:
+              1px solid
+              rgba(103, 232, 249, 0.10) !important;
+
+            box-shadow:
+              0 20px 55px
+              rgba(0, 0, 0, 0.20) !important;
+          }
+
+          .ocean-mode .summary-eyebrow {
+            color:
+              rgba(103, 232, 249, 0.46) !important;
+          }
+
+          .ocean-mode .summary-title {
+            color:
+              #effcff !important;
+          }
+
+          .ocean-mode .summary-order-number {
+            color:
+              rgba(103, 232, 249, 0.34) !important;
+          }
+
+          .ocean-mode .summary-muted {
+            color:
+              rgba(220, 247, 250, 0.44) !important;
+          }
+
+          .ocean-mode .summary-value {
+            color:
+              #effcff !important;
+          }
+
+          .ocean-mode .summary-gst-rate {
+            color:
+              rgba(165, 243, 252, 0.30) !important;
+          }
+
+          .ocean-mode .summary-note {
+            color:
+              rgba(220, 247, 250, 0.30) !important;
+          }
+
+
+          /*
+           * Green discounts remain visible but
+           * become ocean-friendly.
+           */
+
+          .ocean-mode .summary-value.text-green-700 {
+            color:
+              #86efac !important;
+          }
+
+
+          /*
+           * =================================================
+           * TOTAL
+           * =================================================
+           */
+
+          .ocean-mode .summary-total {
+            border-color:
+              rgba(103, 232, 249, 0.11) !important;
+          }
+
+          .ocean-mode .summary-total-label {
+            color:
+              #effcff !important;
+          }
+
+          .ocean-mode .summary-inr {
+            color:
+              rgba(165, 243, 252, 0.30) !important;
+          }
+
+          .ocean-mode .summary-total-value {
+            color:
+              #a5f3fc !important;
+
+            text-shadow:
+              0 0 18px
+              rgba(34, 211, 238, 0.12);
+          }
+
+
+          /*
+           * =================================================
+           * TRUST NOTE
+           * =================================================
+           */
+
+          .ocean-mode .summary-trust {
+            border-color:
+              rgba(103, 232, 249, 0.08) !important;
+          }
+
+          .ocean-mode .summary-trust-icon {
+            background:
+              rgba(103, 232, 249, 0.07) !important;
+
+            color:
+              rgba(165, 243, 252, 0.60) !important;
+          }
+
+          .ocean-mode .summary-trust-text {
+            color:
+              rgba(220, 247, 250, 0.35) !important;
+          }
+
+          .ocean-mode .payment-footer-note {
+            color:
+              rgba(103, 232, 249, 0.25) !important;
+          }
+
+
+          /*
+           * =================================================
+           * LOADING
+           * =================================================
+           */
+
+          .ocean-mode .payment-skeleton {
+            background:
+              rgba(103, 232, 249, 0.07) !important;
+          }
+
+          .ocean-mode .payment-loading-card {
+            background:
+              linear-gradient(
+                145deg,
+                #082f39,
+                #05252d
+              ) !important;
+          }
+
+
+          /*
+           * =================================================
+           * FOCUS RINGS
+           * =================================================
+           */
+
+          .ocean-mode .payment-page
+            a:focus-visible,
+          .ocean-mode .payment-page
+            button:focus-visible,
+          .ocean-mode .payment-page
+            input:focus-visible {
+            outline-color:
+              rgba(103, 232, 249, 0.70) !important;
+          }
+
+
+          /*
+           * =================================================
+           * MOBILE
+           * =================================================
+           */
+
+          @media (max-width: 1023px) {
+            .ocean-mode .payment-card,
+            .ocean-mode .order-summary {
+              box-shadow:
+                0 18px 45px
+                rgba(0, 0, 0, 0.17) !important;
+            }
+          }
+
+
+          /*
+           * =================================================
+           * REDUCED MOTION
+           * =================================================
+           */
+
+          @media (prefers-reduced-motion: reduce) {
+            .ocean-mode .payment-page *,
+            .ocean-mode .payment-page *::before,
+            .ocean-mode .payment-page *::after {
+              transition-duration: 0.01ms !important;
+              animation-duration: 0.01ms !important;
+              animation-iteration-count: 1 !important;
+            }
+          }
+        `,
+      }}
+    />
+  );
+}
+
+
+/*
+ * =========================================================
+ * PAGE WRAPPER
+ * =========================================================
+ */
+
 export default function PaymentPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-[#f7f7f5] text-black">
+        <main className="payment-page min-h-screen bg-[#f7f7f5] text-black">
+
           <div className="flex min-h-screen items-center justify-center">
-            <p className="text-sm text-black/40">
+
+            <p className="payment-loading-text text-sm text-black/40">
               Loading payment...
             </p>
+
           </div>
+
+          <PaymentOceanStyles />
+
         </main>
       }
     >

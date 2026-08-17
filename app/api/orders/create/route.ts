@@ -44,9 +44,7 @@ function generateOrderNumber() {
 }
 
 function isValidEmail(email: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-    email,
-  );
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 function getAdminSupabase() {
@@ -239,6 +237,15 @@ export async function POST(request: Request) {
      * =========================================================
      * 6. LOAD REAL PRODUCT VARIANTS
      * =========================================================
+     *
+     * DATABASE PRICE IS AUTHORITATIVE.
+     *
+     * variant.price_paise !== null
+     *     -> variant price
+     *
+     * variant.price_paise === null
+     *     -> product base price
+     * =========================================================
      */
 
     const {
@@ -256,7 +263,11 @@ export async function POST(request: Request) {
             price_paise,
             stock_quantity,
             reserved_quantity,
-            is_active
+            is_active,
+            products (
+              id,
+              base_price_paise
+            )
           `,
         )
         .in(
@@ -331,7 +342,9 @@ export async function POST(request: Request) {
       }
 
       /*
-       * Active check.
+       * -------------------------------------------------------
+       * Active check
+       * -------------------------------------------------------
        */
 
       if (!variant.is_active) {
@@ -345,7 +358,9 @@ export async function POST(request: Request) {
       }
 
       /*
-       * Quantity validation.
+       * -------------------------------------------------------
+       * Quantity validation
+       * -------------------------------------------------------
        */
 
       if (
@@ -374,7 +389,9 @@ export async function POST(request: Request) {
       }
 
       /*
-       * Stock validation.
+       * -------------------------------------------------------
+       * Stock validation
+       * -------------------------------------------------------
        */
 
       const stockQuantity =
@@ -408,24 +425,52 @@ export async function POST(request: Request) {
       }
 
       /*
-       * Database price is authoritative.
+       * -------------------------------------------------------
+       * DATABASE PRICE
+       * -------------------------------------------------------
        */
 
+      const productData =
+        Array.isArray(
+          variant.products,
+        )
+          ? variant.products[0]
+          : variant.products;
+
+      const variantPricePaise =
+        variant.price_paise !== null
+          ? Number(
+              variant.price_paise,
+            )
+          : null;
+
+      const basePricePaise =
+        productData
+          ? Number(
+              productData.base_price_paise,
+            )
+          : null;
+
       const unitPricePaise =
-        Number(
-          variant.price_paise ?? 0,
-        );
+        variantPricePaise !== null
+          ? variantPricePaise
+          : basePricePaise;
 
       if (
+        unitPricePaise === null ||
         !Number.isInteger(
           unitPricePaise,
         ) ||
         unitPricePaise < 0
       ) {
         console.error(
-          "INVALID VARIANT PRICE:",
-          variant.id,
-          variant.price_paise,
+          "INVALID PRODUCT/VARIANT PRICE:",
+          {
+            variantId:
+              variant.id,
+            variantPricePaise,
+            basePricePaise,
+          },
         );
 
         return NextResponse.json(
@@ -464,6 +509,43 @@ export async function POST(request: Request) {
 
     /*
      * =========================================================
+     * 7A. TOTAL ORDER QUANTITY
+     * =========================================================
+     *
+     * IMPORTANT:
+     *
+     * This is calculated from DATABASE-VERIFIED quantities.
+     *
+     * It is NOT taken from the browser.
+     *
+     * Coupon minimum quantity checks use this value.
+     * =========================================================
+     */
+
+    const totalOrderQuantity =
+      verifiedItems.reduce(
+        (total, item) =>
+          total + item.quantity,
+        0,
+      );
+
+    if (
+      !Number.isInteger(
+        totalOrderQuantity,
+      ) ||
+      totalOrderQuantity < 1
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Unable to calculate a valid order quantity.",
+        },
+        { status: 400 },
+      );
+    }
+
+    /*
+     * =========================================================
      * 8. VALIDATE SUBTOTAL
      * =========================================================
      */
@@ -486,13 +568,6 @@ export async function POST(request: Request) {
     /*
      * =========================================================
      * 9. LOAD ADMIN STORE SETTINGS
-     * =========================================================
-     *
-     * Delivery and GST are controlled ONLY by:
-     *
-     * Admin → Settings → Checkout & Store
-     *
-     * The customer/browser cannot choose these values.
      * =========================================================
      */
 
@@ -533,8 +608,6 @@ export async function POST(request: Request) {
 
     /*
      * Standard delivery fee.
-     *
-     * Stored in paise.
      */
 
     const configuredShippingFee =
@@ -620,6 +693,15 @@ export async function POST(request: Request) {
         : null;
 
     if (normalizedCouponCode) {
+      /*
+       * -------------------------------------------------------
+       * Load coupon using ADMIN client.
+       *
+       * This prevents client-side RLS behaviour from affecting
+       * the final order calculation.
+       * -------------------------------------------------------
+       */
+
       const {
         data: coupon,
         error: couponError,
@@ -634,6 +716,7 @@ export async function POST(request: Request) {
               discount_value,
               max_discount_paise,
               minimum_order_paise,
+              minimum_order_quantity,
               starts_at,
               expires_at,
               usage_limit,
@@ -673,6 +756,12 @@ export async function POST(request: Request) {
         );
       }
 
+      /*
+       * -------------------------------------------------------
+       * Active check
+       * -------------------------------------------------------
+       */
+
       if (!coupon.is_active) {
         return NextResponse.json(
           {
@@ -682,6 +771,12 @@ export async function POST(request: Request) {
           { status: 400 },
         );
       }
+
+      /*
+       * -------------------------------------------------------
+       * Start date
+       * -------------------------------------------------------
+       */
 
       if (
         coupon.starts_at &&
@@ -698,6 +793,12 @@ export async function POST(request: Request) {
         );
       }
 
+      /*
+       * -------------------------------------------------------
+       * Expiry date
+       * -------------------------------------------------------
+       */
+
       if (
         coupon.expires_at &&
         new Date(
@@ -713,6 +814,12 @@ export async function POST(request: Request) {
         );
       }
 
+      /*
+       * -------------------------------------------------------
+       * Minimum order value
+       * -------------------------------------------------------
+       */
+
       const minimumOrderPaise =
         Number(
           coupon.minimum_order_paise ??
@@ -720,18 +827,100 @@ export async function POST(request: Request) {
         );
 
       if (
+        !Number.isInteger(
+          minimumOrderPaise,
+        ) ||
+        minimumOrderPaise < 0
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "This coupon has an invalid minimum order configuration.",
+          },
+          { status: 400 },
+        );
+      }
+
+      if (
         subtotalPaise <
         minimumOrderPaise
       ) {
         return NextResponse.json(
           {
-            error: `This coupon requires a minimum order of ₹${Math.ceil(
-              minimumOrderPaise / 100,
-            ).toLocaleString("en-IN")}.`,
+            error: `This coupon requires a minimum order of ${formatPrice(
+              minimumOrderPaise,
+            )}.`,
           },
           { status: 400 },
         );
       }
+
+      /*
+       * -------------------------------------------------------
+       * MINIMUM ORDER QUANTITY
+       * -------------------------------------------------------
+       *
+       * IMPORTANT:
+       *
+       * This uses totalOrderQuantity calculated above from
+       * verified database quantities.
+       *
+       * Example:
+       *
+       * Coupon requires 3 items.
+       *
+       * Cart:
+       * Jersey A × 2
+       * Jersey B × 1
+       *
+       * Total quantity = 3
+       *
+       * Coupon is valid.
+       * -------------------------------------------------------
+       */
+
+      const minimumOrderQuantity =
+        Number(
+          coupon.minimum_order_quantity ??
+            0,
+        );
+
+      if (
+        !Number.isInteger(
+          minimumOrderQuantity,
+        ) ||
+        minimumOrderQuantity < 0
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "This coupon has an invalid minimum quantity configuration.",
+          },
+          { status: 400 },
+        );
+      }
+
+      if (
+        totalOrderQuantity <
+        minimumOrderQuantity
+      ) {
+        return NextResponse.json(
+          {
+            error: `This coupon requires a minimum order quantity of ${minimumOrderQuantity} ${
+              minimumOrderQuantity === 1
+                ? "item"
+                : "items"
+            }.`,
+          },
+          { status: 400 },
+        );
+      }
+
+      /*
+       * -------------------------------------------------------
+       * GLOBAL USAGE LIMIT
+       * -------------------------------------------------------
+       */
 
       const usageLimit =
         coupon.usage_limit === null
@@ -747,6 +936,24 @@ export async function POST(request: Request) {
 
       if (
         usageLimit !== null &&
+        (
+          !Number.isInteger(
+            usageLimit,
+          ) ||
+          usageLimit < 1
+        )
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "This coupon has an invalid usage limit configuration.",
+          },
+          { status: 400 },
+        );
+      }
+
+      if (
+        usageLimit !== null &&
         usageCount >= usageLimit
       ) {
         return NextResponse.json(
@@ -759,7 +966,16 @@ export async function POST(request: Request) {
       }
 
       /*
-       * Per-user coupon limit.
+       * -------------------------------------------------------
+       * PER-USER USAGE LIMIT
+       * -------------------------------------------------------
+       *
+       * Only completed/paid orders count as actual coupon
+       * usage here.
+       *
+       * Pending orders are not counted because payment may
+       * never be completed.
+       * -------------------------------------------------------
        */
 
       if (
@@ -773,78 +989,88 @@ export async function POST(request: Request) {
           );
 
         if (
-          Number.isInteger(
+          !Number.isInteger(
             perUserLimit,
-          ) &&
-          perUserLimit > 0
+          ) ||
+          perUserLimit < 1
         ) {
-          const {
-            count:
-              userCouponUsageCount,
-            error:
-              userCouponUsageError,
-          } =
-            await adminSupabase
-              .from("orders")
-              .select(
-                "id",
-                {
-                  count: "exact",
-                  head: true,
-                },
-              )
-              .eq(
-                "user_id",
-                user.id,
-              )
-              .eq(
-                "coupon_id",
-                coupon.id,
-              )
-              .in(
-                "payment_status",
-                [
-                  "paid",
-                  "processing",
-                  "completed",
-                ],
-              );
+          return NextResponse.json(
+            {
+              error:
+                "This coupon has an invalid per-user usage configuration.",
+            },
+            { status: 400 },
+          );
+        }
 
-          if (
-            userCouponUsageError
-          ) {
-            console.error(
-              "COUPON USER USAGE ERROR:",
-              userCouponUsageError,
-            );
-
-            return NextResponse.json(
+        const {
+          count:
+            userCouponUsageCount,
+          error:
+            userCouponUsageError,
+        } =
+          await adminSupabase
+            .from("orders")
+            .select(
+              "id",
               {
-                error:
-                  "Unable to verify coupon usage.",
+                count: "exact",
+                head: true,
               },
-              { status: 500 },
+            )
+            .eq(
+              "user_id",
+              user.id,
+            )
+            .eq(
+              "coupon_id",
+              coupon.id,
+            )
+            .in(
+              "payment_status",
+              [
+                "paid",
+                "processing",
+                "completed",
+              ],
             );
-          }
 
-          if (
-            (userCouponUsageCount ??
-              0) >=
-            perUserLimit
-          ) {
-            return NextResponse.json(
-              {
-                error:
-                  "You have already reached the usage limit for this coupon.",
-              },
-              { status: 400 },
-            );
-          }
+        if (
+          userCouponUsageError
+        ) {
+          console.error(
+            "COUPON USER USAGE ERROR:",
+            userCouponUsageError,
+          );
+
+          return NextResponse.json(
+            {
+              error:
+                "Unable to verify coupon usage.",
+            },
+            { status: 500 },
+          );
+        }
+
+        if (
+          (userCouponUsageCount ??
+            0) >=
+          perUserLimit
+        ) {
+          return NextResponse.json(
+            {
+              error:
+                "You have already reached the usage limit for this coupon.",
+            },
+            { status: 400 },
+          );
         }
       }
 
       /*
-       * Calculate coupon discount.
+       * -------------------------------------------------------
+       * DISCOUNT CONFIGURATION
+       * -------------------------------------------------------
        */
 
       const discountType =
@@ -873,18 +1099,40 @@ export async function POST(request: Request) {
         );
       }
 
+      /*
+       * Percentage coupon.
+       */
+
       if (
         discountType ===
           "percentage" ||
         discountType === "percent"
       ) {
+        if (
+          discountValue > 100
+        ) {
+          return NextResponse.json(
+            {
+              error:
+                "This coupon has an invalid percentage discount.",
+            },
+            { status: 400 },
+          );
+        }
+
         discountPaise =
           Math.floor(
             (subtotalPaise *
               discountValue) /
               100,
           );
-      } else if (
+      }
+
+      /*
+       * Fixed coupon.
+       */
+
+      else if (
         discountType === "fixed" ||
         discountType === "flat"
       ) {
@@ -892,7 +1140,13 @@ export async function POST(request: Request) {
           Math.floor(
             discountValue,
           );
-      } else {
+      }
+
+      /*
+       * Unknown coupon type.
+       */
+
+      else {
         return NextResponse.json(
           {
             error:
@@ -902,27 +1156,58 @@ export async function POST(request: Request) {
         );
       }
 
+      /*
+       * -------------------------------------------------------
+       * NEVER DISCOUNT MORE THAN SUBTOTAL
+       * -------------------------------------------------------
+       */
+
       discountPaise =
         Math.min(
           discountPaise,
           subtotalPaise,
         );
 
-      const maxDiscountPaise =
-        Number(
-          coupon.max_discount_paise ??
-            0,
-        );
+      /*
+       * -------------------------------------------------------
+       * MAXIMUM DISCOUNT
+       * -------------------------------------------------------
+       */
 
       if (
-        maxDiscountPaise > 0
+        coupon.max_discount_paise !==
+        null
       ) {
+        const maxDiscountPaise =
+          Number(
+            coupon.max_discount_paise,
+          );
+
+        if (
+          !Number.isInteger(
+            maxDiscountPaise,
+          ) ||
+          maxDiscountPaise < 0
+        ) {
+          return NextResponse.json(
+            {
+              error:
+                "This coupon has an invalid maximum discount configuration.",
+            },
+            { status: 400 },
+          );
+        }
+
         discountPaise =
           Math.min(
             discountPaise,
             maxDiscountPaise,
           );
       }
+
+      /*
+       * Final safety normalization.
+       */
 
       discountPaise =
         Math.max(
@@ -944,25 +1229,13 @@ export async function POST(request: Request) {
      * 11. CALCULATE GST
      * =========================================================
      *
-     * IMPORTANT:
-     *
      * If prices_include_gst = true:
      *
-     *     GST is already inside the product price.
-     *
-     * Example:
-     *
-     *     Product price = ₹999
-     *     GST = 5%
-     *
-     *     GST portion =
-     *     999 × 5 / 105
-     *
-     * We DISPLAY the GST amount but DO NOT add it again.
+     * GST is already included in product prices.
      *
      * If prices_include_gst = false:
      *
-     *     GST is added on top.
+     * GST is added on top.
      * =========================================================
      */
 
@@ -1036,6 +1309,7 @@ export async function POST(request: Request) {
       "ORDER PRICE CALCULATION:",
       {
         subtotalPaise,
+        totalOrderQuantity,
         discountPaise,
         taxableAmountPaise,
         shippingPaise,
@@ -1043,6 +1317,8 @@ export async function POST(request: Request) {
         pricesIncludeGst,
         taxPaise,
         totalPaise,
+        couponId,
+        couponCodeUsed,
       },
     );
 
@@ -1316,6 +1592,8 @@ export async function POST(request: Request) {
         subtotalPaise:
           order.subtotal_paise,
 
+        totalOrderQuantity,
+
         discountPaise:
           order.discount_paise,
 
@@ -1415,4 +1693,17 @@ export async function POST(request: Request) {
       { status: 500 },
     );
   }
+}
+
+function formatPrice(
+  paise: number,
+) {
+  return new Intl.NumberFormat(
+    "en-IN",
+    {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0,
+    },
+  ).format(paise / 100);
 }

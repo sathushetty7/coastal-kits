@@ -89,6 +89,459 @@ type CheckoutSettingsResponse = {
   error?: string;
 };
 
+function OceanCheckoutStyles() {
+  return (
+    <style jsx global>{`
+      /* =====================================================
+         OCEAN MODE — CHECKOUT
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page {
+        background:
+          radial-gradient(
+            circle at 8% 0%,
+            rgba(28, 193, 215, 0.12),
+            transparent 27%
+          ),
+          radial-gradient(
+            circle at 92% 8%,
+            rgba(0, 115, 139, 0.12),
+            transparent 30%
+          ),
+          linear-gradient(
+            180deg,
+            #06151a 0%,
+            #071c22 48%,
+            #06151a 100%
+          ) !important;
+
+        color: #e9fbff !important;
+      }
+
+      :global(.ocean-mode) .ocean-page::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.28;
+
+        background-image:
+          radial-gradient(
+            circle,
+            rgba(92, 218, 233, 0.08) 0 1px,
+            transparent 1.5px
+          ),
+          radial-gradient(
+            circle,
+            rgba(92, 218, 233, 0.045) 0 1px,
+            transparent 1.5px
+          );
+
+        background-size:
+          48px 48px,
+          72px 72px;
+      }
+
+      :global(.ocean-mode) .ocean-page > div {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* =====================================================
+         MAIN TEXT
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        .text-\\[\\#111111\\] {
+        color: #e9fbff !important;
+      }
+
+      :global(.ocean-mode) .ocean-page
+        .text-black\\/70 {
+        color: rgba(220, 246, 250, 0.72) !important;
+      }
+
+      :global(.ocean-mode) .ocean-page
+        .text-black\\/50 {
+        color: rgba(201, 239, 245, 0.62) !important;
+      }
+
+      :global(.ocean-mode) .ocean-page
+        .text-black\\/45 {
+        color: rgba(194, 235, 241, 0.57) !important;
+      }
+
+      :global(.ocean-mode) .ocean-page
+        .text-black\\/40 {
+        color: rgba(187, 230, 237, 0.49) !important;
+      }
+
+      :global(.ocean-mode) .ocean-page
+        .text-black\\/35 {
+        color: rgba(180, 226, 234, 0.42) !important;
+      }
+
+      :global(.ocean-mode) .ocean-page
+        .text-black\\/30 {
+        color: rgba(174, 221, 230, 0.35) !important;
+      }
+
+      :global(.ocean-mode) .ocean-page
+        .text-black\\/25 {
+        color: rgba(169, 218, 228, 0.29) !important;
+      }
+
+      /* =====================================================
+         ALL WHITE CHECKOUT CARDS
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        .bg-white {
+        background:
+          linear-gradient(
+            145deg,
+            rgba(10, 40, 48, 0.98),
+            rgba(6, 28, 35, 0.98)
+          ) !important;
+
+        border-color: rgba(100, 210, 226, 0.13) !important;
+
+        color: #e9fbff !important;
+
+        box-shadow:
+          0 22px 65px rgba(0, 0, 0, 0.25),
+          inset 0 1px 0 rgba(145, 228, 239, 0.025) !important;
+      }
+
+      /* =====================================================
+         INPUTS / SELECTS / TEXTAREAS
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        input,
+      :global(.ocean-mode) .ocean-page
+        textarea,
+      :global(.ocean-mode) .ocean-page
+        select {
+        background:
+          rgba(5, 28, 35, 0.88) !important;
+
+        color: #e8fbff !important;
+
+        border-color:
+          rgba(101, 207, 223, 0.16) !important;
+      }
+
+      :global(.ocean-mode) .ocean-page
+        input::placeholder,
+      :global(.ocean-mode) .ocean-page
+        textarea::placeholder {
+        color:
+          rgba(182, 226, 234, 0.35) !important;
+      }
+
+      :global(.ocean-mode) .ocean-page
+        input:hover,
+      :global(.ocean-mode) .ocean-page
+        textarea:hover,
+      :global(.ocean-mode) .ocean-page
+        select:hover {
+        border-color:
+          rgba(83, 208, 226, 0.32) !important;
+      }
+
+      :global(.ocean-mode) .ocean-page
+        input:focus,
+      :global(.ocean-mode) .ocean-page
+        textarea:focus,
+      :global(.ocean-mode) .ocean-page
+        select:focus {
+        background:
+          rgba(6, 34, 42, 0.98) !important;
+
+        border-color:
+          rgba(66, 210, 229, 0.65) !important;
+
+        box-shadow:
+          0 0 0 4px rgba(40, 196, 218, 0.09) !important;
+      }
+
+      :global(.ocean-mode) .ocean-page
+        select option {
+        background: #08232b !important;
+        color: #e9fbff !important;
+      }
+
+      /* =====================================================
+         SECTION NUMBER CIRCLES
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        .bg-black {
+        background:
+          linear-gradient(
+            145deg,
+            #0c879c,
+            #07586a
+          ) !important;
+
+        color: #effeff !important;
+      }
+
+      /* =====================================================
+         BLACK BUTTONS
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        button.bg-black {
+        background:
+          linear-gradient(
+            135deg,
+            #0b8499,
+            #07596b
+          ) !important;
+
+        color: #f1feff !important;
+
+        box-shadow:
+          0 12px 32px rgba(0, 181, 207, 0.14) !important;
+      }
+
+      :global(.ocean-mode) .ocean-page
+        button.bg-black:hover {
+        background:
+          linear-gradient(
+            135deg,
+            #0da0b7,
+            #086c80
+          ) !important;
+      }
+
+      /* =====================================================
+         LIGHT BACKGROUNDS
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        .bg-\\[\\#fafaf8\\],
+      :global(.ocean-mode) .ocean-page
+        .bg-\\[\\#f5f5f2\\] {
+        background:
+          rgba(7, 34, 42, 0.72) !important;
+
+        color: #e9fbff !important;
+      }
+
+      :global(.ocean-mode) .ocean-page
+        .bg-black\\/\\[0\\.025\\],
+      :global(.ocean-mode) .ocean-page
+        .bg-black\\/\\[0\\.04\\],
+      :global(.ocean-mode) .ocean-page
+        .bg-black\\/\\[0\\.05\\] {
+        background:
+          rgba(71, 190, 207, 0.055) !important;
+      }
+
+      /* =====================================================
+         BORDERS
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        .border-black\\/10,
+      :global(.ocean-mode) .ocean-page
+        .border-black\\/\\[0\\.06\\],
+      :global(.ocean-mode) .ocean-page
+        .border-black\\/\\[0\\.07\\],
+      :global(.ocean-mode) .ocean-page
+        .border-black\\/\\[0\\.08\\],
+      :global(.ocean-mode) .ocean-page
+        .border-black\\/\\[0\\.09\\] {
+        border-color:
+          rgba(103, 210, 226, 0.13) !important;
+      }
+
+      /* =====================================================
+         DIVIDERS
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        .divide-black\\/\\[0\\.08\\]
+        > :not([hidden])
+        ~ :not([hidden]) {
+        border-color:
+          rgba(103, 210, 226, 0.11) !important;
+      }
+
+      /* =====================================================
+         SAVED ADDRESS HOVER
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        button.group:hover {
+        background:
+          rgba(16, 67, 78, 0.55) !important;
+
+        border-color:
+          rgba(75, 208, 226, 0.30) !important;
+      }
+
+      /* =====================================================
+         SHIPPING / PAYMENT INFO BOXES
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        .bg-\\[\\#fafaf8\\],
+      :global(.ocean-mode) .ocean-page
+        .bg-black\\/\\[0\\.025\\] {
+        background:
+          linear-gradient(
+            145deg,
+            rgba(11, 48, 57, 0.88),
+            rgba(7, 34, 42, 0.88)
+          ) !important;
+      }
+
+      /* =====================================================
+         GREEN COUPON SUCCESS
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        .bg-emerald-50 {
+        background:
+          rgba(18, 103, 91, 0.18) !important;
+
+        border-color:
+          rgba(66, 218, 178, 0.22) !important;
+      }
+
+      :global(.ocean-mode) .ocean-page
+        .text-emerald-700,
+      :global(.ocean-mode) .ocean-page
+        .text-emerald-800,
+      :global(.ocean-mode) .ocean-page
+        .text-emerald-900 {
+        color: #61e2b6 !important;
+      }
+
+      /* =====================================================
+         RED ERRORS
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        .bg-red-50 {
+        background:
+          rgba(116, 31, 43, 0.22) !important;
+
+        border-color:
+          rgba(255, 102, 122, 0.20) !important;
+      }
+
+      :global(.ocean-mode) .ocean-page
+        .text-red-600,
+      :global(.ocean-mode) .ocean-page
+        .text-red-700 {
+        color: #ff9aa9 !important;
+      }
+
+      /* =====================================================
+         CART PRODUCT IMAGE PLACEHOLDER
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        .bg-\\[\\#efefeb\\] {
+        background:
+          linear-gradient(
+            145deg,
+            #0d333d,
+            #08262e
+          ) !important;
+      }
+
+      /* =====================================================
+         CHECKOUT LINK
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        a {
+        color: #dffaff;
+      }
+
+      :global(.ocean-mode) .ocean-page
+        a:hover {
+        color: #72e4f2;
+      }
+
+      /* =====================================================
+         PRIMARY CONTINUE BUTTON
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        button.group {
+        color: #effeff;
+      }
+
+      /* =====================================================
+         SUBTLE OCEAN GLOW AROUND MAIN CHECKOUT
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        section.rounded-\\[20px\\]::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        border-radius: inherit;
+        box-shadow:
+          inset 0 1px 0 rgba(130, 229, 240, 0.025);
+      }
+
+      /* =====================================================
+         DISABLED BUTTONS
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page
+        button:disabled {
+        filter: saturate(0.55);
+      }
+
+      /* =====================================================
+         SELECTION
+         ===================================================== */
+
+      :global(.ocean-mode) .ocean-page {
+        selection-background-color: #0d899d;
+        selection-color: #effeff;
+      }
+
+      /* =====================================================
+         SCROLLBAR
+         ===================================================== */
+
+      :global(.ocean-mode) {
+        scrollbar-color: #0d6171 #06171c;
+      }
+
+      :global(.ocean-mode)::-webkit-scrollbar {
+        width: 10px;
+      }
+
+      :global(.ocean-mode)::-webkit-scrollbar-track {
+        background: #06171c;
+      }
+
+      :global(.ocean-mode)::-webkit-scrollbar-thumb {
+        background: #0d6171;
+        border-radius: 999px;
+        border: 2px solid #06171c;
+      }
+
+      :global(.ocean-mode)::-webkit-scrollbar-thumb:hover {
+        background: #11869a;
+      }
+    `}</style>
+  );
+}
+
 export default function CheckoutPage() {
   const router = useRouter();
 
@@ -170,6 +623,20 @@ export default function CheckoutPage() {
 
   /*
    * ---------------------------------------------------------
+   * PRICE FORMAT
+   * ---------------------------------------------------------
+   */
+
+  function formatPrice(paise: number) {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0,
+    }).format(paise / 100);
+  }
+
+  /*
+   * ---------------------------------------------------------
    * SAVED ADDRESS
    * ---------------------------------------------------------
    */
@@ -209,14 +676,13 @@ export default function CheckoutPage() {
     let cancelled = false;
 
     async function loadCheckout() {
+      let pricingFinished = false;
+
       try {
         /*
-         * Load checkout items.
-         *
-         * If Buy Now was used, ONLY that item is
-         * used for this checkout.
-         *
-         * Otherwise, use the normal shopping bag.
+         * -----------------------------------------------------
+         * LOAD CHECKOUT ITEMS
+         * -----------------------------------------------------
          */
 
         const buyNowItem = getBuyNowItem();
@@ -227,12 +693,16 @@ export default function CheckoutPage() {
             }
           : getCart();
 
-        if (cancelled) return;
+        if (cancelled) {
+          return;
+        }
 
         setCart(currentCart);
 
         /*
-         * Restore checkout details.
+         * -----------------------------------------------------
+         * RESTORE CHECKOUT DETAILS
+         * -----------------------------------------------------
          */
 
         const savedDetails =
@@ -243,7 +713,18 @@ export default function CheckoutPage() {
         }
 
         /*
-         * Restore coupon CODE only.
+         * -----------------------------------------------------
+         * RESTORE COUPON CODE
+         *
+         * IMPORTANT:
+         *
+         * We restore only the code.
+         *
+         * We DO NOT restore the old discount.
+         *
+         * The coupon must be validated again against the
+         * current cart subtotal and quantity.
+         * -----------------------------------------------------
          */
 
         const savedCoupon =
@@ -253,7 +734,9 @@ export default function CheckoutPage() {
 
         if (savedCoupon && !cancelled) {
           setCouponCode(
-            savedCoupon.trim().toUpperCase(),
+            savedCoupon
+              .trim()
+              .toUpperCase(),
           );
         }
 
@@ -335,6 +818,8 @@ export default function CheckoutPage() {
             pricingError,
           );
         } finally {
+          pricingFinished = true;
+
           if (!cancelled) {
             setLoadingPricing(false);
           }
@@ -370,11 +855,10 @@ export default function CheckoutPage() {
           session?.user ?? null;
 
         /*
-         * If the customer is not logged in,
-         * they can still view and fill the checkout page.
+         * Guest checkout page is allowed.
          *
-         * Authentication is required only when
-         * they click "Continue to payment".
+         * Login is required only when the customer
+         * continues to payment.
          */
 
         if (!user) {
@@ -428,7 +912,9 @@ export default function CheckoutPage() {
               },
             );
 
-        if (cancelled) return;
+        if (cancelled) {
+          return;
+        }
 
         if (addressError) {
           console.error(
@@ -471,7 +957,17 @@ export default function CheckoutPage() {
       } finally {
         if (!cancelled) {
           setLoadingAddresses(false);
+
+          /*
+           * Pricing is normally already finished.
+           * Keep loaded state independent so the checkout
+           * skeleton does not get stuck if pricing fails.
+           */
           setLoaded(true);
+
+          if (!pricingFinished) {
+            setLoadingPricing(false);
+          }
         }
       }
     }
@@ -492,16 +988,30 @@ export default function CheckoutPage() {
   const subtotal = cart.items.reduce(
     (total, item) =>
       total +
-      item.pricePaise *
+      Number(item.pricePaise) *
         item.quantity,
     0,
   );
 
+  const totalQuantity = cart.items.reduce(
+    (total, item) =>
+      total +
+      Number(item.quantity),
+    0,
+  );
+
+  /*
+   * Only use a coupon discount when the coupon was actually
+   * validated for the current cart.
+   */
+
   const discountPaise = Math.min(
     Math.max(
       0,
-      appliedCoupon?.discountPaise ??
-        0,
+      Number(
+        appliedCoupon?.discountPaise ??
+          0,
+      ),
     ),
     subtotal,
   );
@@ -572,24 +1082,6 @@ export default function CheckoutPage() {
 
   /*
    * ---------------------------------------------------------
-   * PRICE FORMAT
-   * ---------------------------------------------------------
-   */
-
-  const formatPrice = (
-    paise: number,
-  ) =>
-    new Intl.NumberFormat(
-      "en-IN",
-      {
-        style: "currency",
-        currency: "INR",
-        maximumFractionDigits: 0,
-      },
-    ).format(paise / 100);
-
-  /*
-   * ---------------------------------------------------------
    * UPDATE FIELD
    * ---------------------------------------------------------
    */
@@ -653,11 +1145,17 @@ export default function CheckoutPage() {
     const normalized =
       value
         .trimStart()
-        .toUpperCase();
+        .toUpperCase()
+        .replace(/\s/g, "");
 
     setCouponCode(
       normalized,
     );
+
+    /*
+     * Changing the code invalidates the previous
+     * server validation.
+     */
 
     setAppliedCoupon(null);
     setCouponError("");
@@ -679,7 +1177,8 @@ export default function CheckoutPage() {
     const normalizedCode =
       couponCode
         .trim()
-        .toUpperCase();
+        .toUpperCase()
+        .replace(/\s/g, "");
 
     if (!normalizedCode) {
       setCouponError(
@@ -703,6 +1202,22 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (
+      !Number.isInteger(
+        totalQuantity,
+      ) ||
+      totalQuantity < 1
+    ) {
+      setCouponError(
+        "Your order quantity is invalid.",
+      );
+
+      setCouponSuccess("");
+      setAppliedCoupon(null);
+
+      return;
+    }
+
     setCouponLoading(true);
     setCouponError("");
     setCouponSuccess("");
@@ -714,15 +1229,23 @@ export default function CheckoutPage() {
           "/api/coupons/validate",
           {
             method: "POST",
+
             headers: {
               "Content-Type":
                 "application/json",
             },
+
+            cache: "no-store",
+
             body: JSON.stringify({
               code:
                 normalizedCode,
+
               subtotalPaise:
                 subtotal,
+
+              totalQuantity:
+                totalQuantity,
             }),
           },
         );
@@ -755,6 +1278,18 @@ export default function CheckoutPage() {
         return;
       }
 
+      /*
+       * -----------------------------------------------------
+       * VERIFY SERVER COUPON RESPONSE
+       * -----------------------------------------------------
+       */
+
+      const serverSubtotal =
+        Number(
+          data.subtotalPaise ??
+            subtotal,
+        );
+
       const discount =
         Number(
           data.discountPaise ??
@@ -766,6 +1301,18 @@ export default function CheckoutPage() {
           data.totalPaise ??
             0,
         );
+
+      if (
+        !Number.isInteger(
+          serverSubtotal,
+        ) ||
+        serverSubtotal !==
+          subtotal
+      ) {
+        throw new Error(
+          "The coupon response subtotal was invalid.",
+        );
+      }
 
       if (
         !Number.isInteger(
@@ -789,29 +1336,73 @@ export default function CheckoutPage() {
         );
       }
 
+      const expectedCouponTotal =
+        Math.max(
+          0,
+          subtotal -
+            discount,
+        );
+
       if (
         discount >
           subtotal ||
         serverTotal !==
-          Math.max(
-            0,
-            subtotal -
-              discount,
-          )
+          expectedCouponTotal
       ) {
         throw new Error(
           "The coupon response was invalid.",
         );
       }
 
+      /*
+       * Coupon identity must also be present.
+       */
+
+      const finalCouponCode =
+        data.coupon?.code ||
+        normalizedCode;
+
+      if (
+        !finalCouponCode
+      ) {
+        throw new Error(
+          "The coupon response did not contain a valid coupon code.",
+        );
+      }
+
       const validatedCoupon: CouponResult =
         {
           ...data,
+
           valid: true,
+
+          subtotalPaise:
+            serverSubtotal,
+
           discountPaise:
             discount,
+
           totalPaise:
             serverTotal,
+
+          coupon: data.coupon
+            ? {
+                ...data.coupon,
+
+                code:
+                  data.coupon.code
+                    .trim()
+                    .toUpperCase(),
+              }
+            : {
+                id: "",
+                code:
+                  finalCouponCode,
+                discountType:
+                  "",
+                discountValue:
+                  0,
+              },
         };
 
       setAppliedCoupon(
@@ -820,12 +1411,10 @@ export default function CheckoutPage() {
 
       setCouponError("");
 
-      const finalCouponCode =
-        data.coupon?.code ||
-        normalizedCode;
-
       setCouponCode(
-        finalCouponCode,
+        finalCouponCode
+          .trim()
+          .toUpperCase(),
       );
 
       setCouponSuccess(
@@ -836,7 +1425,9 @@ export default function CheckoutPage() {
 
       sessionStorage.setItem(
         "coastal-kits-coupon",
-        finalCouponCode,
+        finalCouponCode
+          .trim()
+          .toUpperCase(),
       );
     } catch (
       couponApplyError
@@ -888,9 +1479,17 @@ export default function CheckoutPage() {
    */
 
   async function handleContinueToPayment() {
-    if (submitting) return;
+    if (submitting) {
+      return;
+    }
 
     setError("");
+
+    /*
+     * -------------------------------------------------------
+     * BASIC CHECKOUT VALIDATION
+     * -------------------------------------------------------
+     */
 
     if (
       !details.fullName.trim() ||
@@ -921,6 +1520,19 @@ export default function CheckoutPage() {
     }
 
     if (
+      !Number.isInteger(
+        totalQuantity,
+      ) ||
+      totalQuantity < 1
+    ) {
+      setError(
+        "Your order quantity is invalid.",
+      );
+
+      return;
+    }
+
+    if (
       couponCode.trim() &&
       !appliedCoupon
     ) {
@@ -941,20 +1553,30 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (
+      shippingPaise === null
+    ) {
+      setError(
+        "Unable to determine the delivery fee. Please refresh and try again.",
+      );
+
+      return;
+    }
+
+    if (
+      gstRate === null
+    ) {
+      setError(
+        "Unable to determine the GST settings. Please refresh and try again.",
+      );
+
+      return;
+    }
+
     /*
      * -------------------------------------------------------
      * AUTHENTICATION CHECK
      * -------------------------------------------------------
-     *
-     * Customers are allowed to fill the checkout page
-     * without an account.
-     *
-     * But they MUST be logged in before an order can
-     * be created / payment can be reached.
-     *
-     * Their checkout information is saved first so that
-     * after login/signup they return to the same checkout
-     * page with their information intact.
      */
 
     try {
@@ -987,18 +1609,9 @@ export default function CheckoutPage() {
        */
 
       if (!session?.user) {
-        /*
-         * Save the current checkout details before
-         * redirecting to login/signup.
-         */
-
         saveCheckoutDetails(
           details,
         );
-
-        /*
-         * Preserve the coupon code too.
-         */
 
         const normalizedCouponCode =
           appliedCoupon
@@ -1016,14 +1629,6 @@ export default function CheckoutPage() {
           );
         }
 
-        /*
-         * Send the customer to the ACTUAL login page.
-         *
-         * After successful login/signup, that page should
-         * use the redirect query parameter and return the
-         * customer to /checkout.
-         */
-
         router.push(
           `/account/login?redirect=${encodeURIComponent(
             "/checkout",
@@ -1037,8 +1642,6 @@ export default function CheckoutPage() {
        * -----------------------------------------------------
        * LOGGED IN
        * -----------------------------------------------------
-       *
-       * Continue with the existing order creation flow.
        */
 
       setSubmitting(true);
@@ -1055,6 +1658,27 @@ export default function CheckoutPage() {
           .toUpperCase() ||
         null;
 
+      /*
+       * -----------------------------------------------------
+       * CREATE ORDER
+       *
+       * IMPORTANT:
+       *
+       * The API re-checks:
+       *
+       * - product availability
+       * - stock
+       * - real database prices
+       * - coupon validity
+       * - coupon limits
+       * - shipping
+       * - GST
+       * - final total
+       *
+       * Browser prices are never trusted.
+       * -----------------------------------------------------
+       */
+
       const response =
         await fetch(
           "/api/orders/create",
@@ -1065,6 +1689,8 @@ export default function CheckoutPage() {
               "Content-Type":
                 "application/json",
             },
+
+            cache: "no-store",
 
             body: JSON.stringify({
               fullName:
@@ -1118,6 +1744,11 @@ export default function CheckoutPage() {
                     quantity:
                       item.quantity,
 
+                    /*
+                     * Sent for compatibility,
+                     * but the server does NOT trust
+                     * this price.
+                     */
                     pricePaise:
                       item.pricePaise,
                   }),
@@ -1143,6 +1774,7 @@ export default function CheckoutPage() {
       }
 
       if (
+        !data?.success ||
         !data?.order?.id
       ) {
         throw new Error(
@@ -1153,7 +1785,11 @@ export default function CheckoutPage() {
       const serverOrder =
         data.order;
 
-      clearBuyNowItem();
+      /*
+       * -----------------------------------------------------
+       * SERVER PRICING
+       * -----------------------------------------------------
+       */
 
       const serverSubtotal =
         Number(
@@ -1189,7 +1825,7 @@ export default function CheckoutPage() {
         !Number.isInteger(
           serverSubtotal,
         ) ||
-        serverSubtotal < 0
+        serverSubtotal <= 0
       ) {
         throw new Error(
           "The server returned an invalid subtotal.",
@@ -1240,6 +1876,12 @@ export default function CheckoutPage() {
         );
       }
 
+      /*
+       * -----------------------------------------------------
+       * SAVE AUTHORITATIVE ORDER DATA
+       * -----------------------------------------------------
+       */
+
       sessionStorage.setItem(
         "coastal-kits-order",
         JSON.stringify({
@@ -1286,6 +1928,19 @@ export default function CheckoutPage() {
             pricesIncludeGst,
         }),
       );
+
+      /*
+       * Buy Now item is no longer needed once the order
+       * has been successfully created.
+       */
+
+      clearBuyNowItem();
+
+      /*
+       * -----------------------------------------------------
+       * PAYMENT PAGE
+       * -----------------------------------------------------
+       */
 
       router.push(
         `/checkout/payment?orderId=${encodeURIComponent(
@@ -1410,7 +2065,7 @@ export default function CheckoutPage() {
    */
 
   return (
-    <main className="min-h-screen bg-[#f5f5f2] text-[#111111] selection:bg-black selection:text-white">
+    <main className="ocean-page min-h-screen bg-[#f5f5f2] text-[#111111] selection:bg-black selection:text-white">
       <style jsx>{`
         @keyframes checkoutFadeUp {
           from {
@@ -1448,9 +2103,12 @@ export default function CheckoutPage() {
       `}</style>
 
       <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-10 lg:px-12 lg:py-14">
-        {/* HEADER */}
-
-        <header className="checkout-reveal border-b border-black/10 pb-8 sm:pb-10">
+        <header
+  className="checkout-reveal border-b border-black/10 bg-transparent pb-8 sm:pb-10"
+  style={{
+    background: "transparent",
+  }}
+>
           <div className="flex items-center gap-2 text-[11px] font-medium text-black/35">
             <Link
               href="/cart"
@@ -1493,8 +2151,6 @@ export default function CheckoutPage() {
         </header>
 
         <div className="mt-8 grid gap-7 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start lg:gap-10 xl:grid-cols-[minmax(0,1fr)_410px] xl:gap-14">
-          {/* CHECKOUT FORM */}
-
           <section
             aria-label="Checkout information"
             className="checkout-reveal checkout-reveal-delay rounded-[20px] border border-black/[0.06] bg-white shadow-[0_18px_55px_rgba(0,0,0,0.045)]"
@@ -2261,7 +2917,9 @@ export default function CheckoutPage() {
 
                             <p className="shrink-0 text-sm font-semibold">
                               {formatPrice(
-                                item.pricePaise *
+                                Number(
+                                  item.pricePaise,
+                                ) *
                                   item.quantity,
                               )}
                             </p>
@@ -2541,6 +3199,7 @@ export default function CheckoutPage() {
           </aside>
         </div>
       </div>
+     <OceanCheckoutStyles />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 type ProductImage = {
   id: string;
@@ -45,7 +46,72 @@ export default function ProductCard({
 }: {
   product: Product;
 }) {
-  const images = [...product.product_images].sort(
+  const [isWishlisted, setIsWishlisted] =
+    useState(false);
+
+  const [heartAnimating, setHeartAnimating] =
+    useState(false);
+
+  const [wishlistLoading, setWishlistLoading] =
+    useState(false);
+
+  /*
+   * =========================================================
+   * LOAD WISHLIST STATUS
+   * =========================================================
+   */
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadWishlistStatus() {
+      try {
+        const response = await fetch(
+          `/api/wishlist?productId=${encodeURIComponent(
+            product.id,
+          )}`,
+          {
+            method: "GET",
+            credentials: "include",
+            cache: "no-store",
+          },
+        );
+
+        if (!response.ok) {
+          return;
+        }
+
+        const data = await response.json();
+
+        if (!cancelled) {
+          setIsWishlisted(
+            data?.wishlisted === true,
+          );
+        }
+      } catch (error) {
+        console.error(
+          "WISHLIST STATUS ERROR:",
+          error,
+        );
+      }
+    }
+
+    loadWishlistStatus();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [product.id]);
+
+  /*
+   * =========================================================
+   * PRODUCT DATA
+   * =========================================================
+   */
+
+  const images = [
+    ...product.product_images,
+  ].sort(
     (a, b) => a.sort_order - b.sort_order,
   );
 
@@ -56,7 +122,8 @@ export default function ProductCard({
       (variant) =>
         variant.is_active &&
         variant.price_paise !== null,
-    )?.price_paise ?? product.base_price_paise;
+    )?.price_paise ??
+    product.base_price_paise;
 
   const hasDiscount =
     product.compare_at_price_paise !== null &&
@@ -77,19 +144,139 @@ export default function ProductCard({
     );
 
   const soldOut =
-    allVariantsInactive || allVariantsOutOfStock;
+    allVariantsInactive ||
+    allVariantsOutOfStock;
+
+  /*
+   * =========================================================
+   * WISHLIST CLICK
+   * =========================================================
+   */
+
+  async function handleWishlistClick(
+    event: React.MouseEvent<HTMLButtonElement>,
+  ) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (wishlistLoading) {
+      return;
+    }
+
+    const previousState = isWishlisted;
+
+    setHeartAnimating(true);
+
+    window.setTimeout(() => {
+      setHeartAnimating(false);
+    }, 450);
+
+    setWishlistLoading(true);
+
+    /*
+     * Optimistic UI
+     */
+
+    setIsWishlisted(!previousState);
+
+    try {
+      const response = previousState
+        ? await fetch("/api/wishlist", {
+            method: "DELETE",
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
+            credentials: "include",
+            body: JSON.stringify({
+              productId: product.id,
+            }),
+          })
+        : await fetch("/api/wishlist", {
+            method: "POST",
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
+            credentials: "include",
+            body: JSON.stringify({
+              productId: product.id,
+            }),
+          });
+
+      const data = await response.json();
+
+      if (response.status === 401) {
+        setIsWishlisted(previousState);
+
+        alert(
+          "Please log in to use your wishlist.",
+        );
+
+        return;
+      }
+
+      if (!response.ok) {
+        console.error(
+          "WISHLIST API ERROR:",
+          data,
+        );
+
+        setIsWishlisted(previousState);
+
+        alert(
+          data?.error ||
+            "Unable to update your wishlist.",
+        );
+
+        return;
+      }
+
+      setIsWishlisted(
+        data?.wishlisted === true,
+      );
+    } catch (error) {
+      console.error(
+        "WISHLIST REQUEST ERROR:",
+        error,
+      );
+
+      setIsWishlisted(previousState);
+
+      alert(
+        "Unable to update your wishlist. Please try again.",
+      );
+    } finally {
+      setWishlistLoading(false);
+    }
+  }
 
   return (
-    <article className="group relative">
-
-      {/* Product image */}
+    <article
+      className="
+        group
+        relative
+        transform-gpu
+      "
+    >
+      {/* =====================================================
+          PRODUCT IMAGE
+      ====================================================== */}
 
       <Link
         href={`/products/${product.slug}`}
         className="block"
       >
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] bg-[#f3f3f0]">
-
+        <div
+          className="
+            relative
+            aspect-[4/5]
+            overflow-hidden
+            rounded-[18px]
+            bg-[#f3f3f0]
+            transform-gpu
+          "
+        >
           {primaryImage ? (
             <img
               src={primaryImage.image_url}
@@ -98,103 +285,259 @@ export default function ProductCard({
                 product.name
               }
               draggable={false}
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+              className="
+                h-full
+                w-full
+                object-cover
+                transform-gpu
+                will-change-transform
+                transition-transform
+                duration-[1800ms]
+                ease-[cubic-bezier(0.16,1,0.3,1)]
+                group-hover:scale-[1.012]
+              "
             />
           ) : (
             <div className="flex h-full items-center justify-center">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-black/25">
+              <span
+                className="
+                  text-[10px]
+                  font-semibold
+                  uppercase
+                  tracking-[0.25em]
+                  text-black/25
+                "
+              >
                 Coastal Kits
               </span>
             </div>
           )}
 
-
-          {/* Bottom image gradient */}
+          {/* =================================================
+              BOTTOM IMAGE GRADIENT
+          ================================================== */}
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+            className="
+              pointer-events-none
+              absolute
+              inset-x-0
+              bottom-0
+              h-24
+              bg-gradient-to-t
+              from-black/10
+              to-transparent
+              opacity-0
+              transition-opacity
+              duration-[900ms]
+              ease-[cubic-bezier(0.16,1,0.3,1)]
+              group-hover:opacity-100
+            "
           />
 
-
-          {/* Status */}
+          {/* =================================================
+              STATUS
+          ================================================== */}
 
           {soldOut && (
-            <div className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-black backdrop-blur">
+            <div
+              className="
+                absolute
+                left-4
+                top-4
+                rounded-full
+                bg-white/90
+                px-3
+                py-1.5
+                text-[10px]
+                font-semibold
+                uppercase
+                tracking-[0.12em]
+                text-black
+                backdrop-blur
+              "
+            >
               Sold out
             </div>
           )}
 
-          {!soldOut && product.is_featured && (
-            <div className="absolute left-4 top-4 rounded-full bg-black px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
-              Featured
-            </div>
-          )}
+          {!soldOut &&
+            product.is_featured && (
+              <div
+                className="
+                  absolute
+                  left-4
+                  top-4
+                  rounded-full
+                  bg-black
+                  px-3
+                  py-1.5
+                  text-[10px]
+                  font-semibold
+                  uppercase
+                  tracking-[0.12em]
+                  text-white
+                "
+              >
+                Featured
+              </div>
+            )}
 
-
-          {/* Wishlist */}
+          {/* =================================================
+              WISHLIST
+          ================================================== */}
 
           <button
             type="button"
-            aria-label={`Add ${product.name} to wishlist`}
-            onClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-            }}
-            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-base text-black backdrop-blur transition-all duration-300 hover:scale-105 hover:bg-white"
+            aria-label={
+              isWishlisted
+                ? `Remove ${product.name} from wishlist`
+                : `Add ${product.name} to wishlist`
+            }
+            aria-pressed={isWishlisted}
+            disabled={wishlistLoading}
+            onClick={handleWishlistClick}
+            className={`
+              absolute
+              right-4
+              top-4
+              z-20
+              flex
+              h-9
+              w-9
+              items-center
+              justify-center
+              rounded-full
+              backdrop-blur-md
+              transform-gpu
+              transition-transform
+              duration-[500ms]
+              ease-[cubic-bezier(0.16,1,0.3,1)]
+              hover:scale-110
+              disabled:cursor-default
+              disabled:opacity-70
+              ${
+                isWishlisted
+                  ? "text-red-500"
+                  : "text-black"
+              }
+            `}
           >
-            ♡
+            <span
+              className={`
+                inline-block
+                text-[20px]
+                leading-none
+                transition-transform
+                duration-[450ms]
+                ease-out
+                ${
+                  heartAnimating
+                    ? "scale-[1.35]"
+                    : "scale-100"
+                }
+              `}
+            >
+              {isWishlisted
+                ? "♥"
+                : "♡"}
+            </span>
           </button>
-
         </div>
       </Link>
 
-
-      {/* Product information */}
+      {/* =====================================================
+          PRODUCT INFORMATION
+      ====================================================== */}
 
       <div className="mt-4">
-
-        <div className="flex items-start justify-between gap-4">
-
-          <Link
-            href={`/products/${product.slug}`}
-            className="min-w-0"
+        <Link
+          href={`/products/${product.slug}`}
+          className="block min-w-0"
+        >
+          <h3
+            className="
+              text-[14px]
+              font-medium
+              uppercase
+              leading-[1.3]
+              tracking-[0.025em]
+              text-black
+              transition-opacity
+              duration-300
+              ease-out
+              hover:opacity-55
+              sm:text-[15px]
+            "
+            style={{
+              fontFamily:
+                '"Avenir Next", "Futura", "Century Gothic", "Trebuchet MS", sans-serif',
+            }}
           >
-            <h3 className="text-sm font-semibold tracking-tight transition-opacity duration-200 hover:opacity-55 sm:text-base">
-              {product.name}
-            </h3>
-          </Link>
+            {product.name}
+          </h3>
+        </Link>
 
-        </div>
-
+        {/* =================================================
+            DESCRIPTION
+        ================================================== */}
 
         {product.short_description && (
-          <p className="mt-1.5 line-clamp-1 text-xs leading-5 text-black/40">
+          <p
+            className="
+              mt-1.5
+              line-clamp-1
+              text-xs
+              leading-5
+              text-black/40
+            "
+          >
             {product.short_description}
           </p>
         )}
 
+        {/* =================================================
+            PRICE
+        ================================================== */}
 
-        {/* Price */}
-
-        <div className="mt-2.5 flex items-center gap-2">
-
-          <span className="text-sm font-semibold">
+        <div className="mt-2.5 flex items-baseline gap-2">
+          <span
+            className="
+              text-[17px]
+              font-semibold
+              leading-none
+              tracking-[-0.025em]
+              text-black
+            "
+            style={{
+              fontFamily:
+                '"Baskerville", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif',
+            }}
+          >
             {formatPrice(price)}
           </span>
 
           {hasDiscount && (
-            <span className="text-xs text-black/30 line-through">
+            <span
+              className="
+                text-[12px]
+                leading-none
+                text-black/30
+                line-through
+              "
+              style={{
+                fontFamily:
+                  '"Baskerville", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif',
+              }}
+            >
               {formatPrice(
                 product.compare_at_price_paise!,
               )}
             </span>
           )}
-
         </div>
-
       </div>
-
     </article>
   );
 }
