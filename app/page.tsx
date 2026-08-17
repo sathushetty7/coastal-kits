@@ -479,7 +479,19 @@ export default async function Home() {
 
         <Hero />
 
-        <HomeBanner banners={banners || []} />
+        {/* =====================================================
+            HOME PROMOTIONAL BANNER
+
+            The banner image itself is untouched.
+            Only its surrounding page area changes in Ocean Mode.
+        ====================================================== */}
+
+        <div
+  data-ocean-banner-wrapper
+  className="relative bg-white rounded-[2px] overflow-hidden"
+>
+  <HomeBanner banners={banners || []} />
+</div>
 
         {/* =====================================================
             SPORTS / CATEGORIES
@@ -859,7 +871,7 @@ export default async function Home() {
               bg-[radial-gradient(
                 circle_at_78%_42%,
                 rgba(95,218,255,0.11),
-                transparent_34%
+                transparent 34%
               )]
             "
           />
@@ -1319,6 +1331,45 @@ export default async function Home() {
             ) !important;
 
           color: #edfaff !important;
+        }
+
+
+        /* =====================================================
+           HOME BANNER SURROUNDING AREA
+           
+           IMPORTANT:
+           This changes ONLY the white area around the banner.
+           The actual HomeBanner image is NOT changed.
+        ===================================================== */
+
+        html.ocean-mode [data-ocean-banner-wrapper] {
+          background:
+            radial-gradient(
+              circle at 50% 18%,
+              rgba(85,220,237,0.10),
+              transparent 38%
+            ),
+            linear-gradient(
+              180deg,
+              #062b35 0%,
+              #07333e 48%,
+              #04252e 100%
+            ) !important;
+
+          border-color:
+            rgba(111,222,241,0.12) !important;
+        }
+
+        /*
+           HomeBanner's outermost element may have its own
+           white background. Remove that background in Ocean
+           Mode so our ocean background remains visible.
+           
+           This does NOT affect the banner image itself.
+        */
+
+        html.ocean-mode [data-ocean-banner-wrapper] > * {
+          background-color: transparent !important;
         }
 
 
