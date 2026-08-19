@@ -63,6 +63,103 @@ function responseMessage(data: unknown, fallback: string) {
   return fallback;
 }
 
+/*
+ * =========================================================
+ * C-SHELL ICON
+ *
+ * Uses inline SVG instead of /seashell.png so there can
+ * never be a broken image if the asset is missing.
+ * =========================================================
+ */
+
+function ShellIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={className}
+    >
+      <path
+        d="M32 7C18.745 7 8 18.193 8 32.012C8 45.232 18.746 55 32 55C45.254 55 56 45.232 56 32.012C56 18.193 45.255 7 32 7Z"
+        fill="currentColor"
+        fillOpacity="0.14"
+      />
+
+      <path
+        d="M32 8C19.297 8 9 18.755 9 32C9 44.703 19.297 54 32 54C44.703 54 55 44.703 55 32C55 18.755 44.703 8 32 8Z"
+        stroke="currentColor"
+        strokeWidth="2.5"
+      />
+
+      <path
+        d="M32 9V53"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeOpacity="0.75"
+      />
+
+      <path
+        d="M22 11.5C25 18 26.5 24.5 27 32C27.5 40 26 47 23 51.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeOpacity="0.72"
+      />
+
+      <path
+        d="M42 11.5C39 18 37.5 24.5 37 32C36.5 40 38 47 41 51.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeOpacity="0.72"
+      />
+
+      <path
+        d="M14.5 18C20 23 22.5 28 22.5 34"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeOpacity="0.55"
+      />
+
+      <path
+        d="M49.5 18C44 23 41.5 28 41.5 34"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeOpacity="0.55"
+      />
+
+      <path
+        d="M13 37C18 39.5 21.5 43 23.5 48"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeOpacity="0.55"
+      />
+
+      <path
+        d="M51 37C46 39.5 42.5 43 40.5 48"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeOpacity="0.55"
+      />
+
+      <path
+        d="M25 51.5C27.5 48.5 29.5 46.5 32 46.5C34.5 46.5 36.5 48.5 39 51.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeOpacity="0.75"
+      />
+    </svg>
+  );
+}
+
 function SuccessPageContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
@@ -338,7 +435,6 @@ function SuccessPageContent() {
 
           {/* =====================================================
               ORDER CONFIRMED
-              IMPORTANT: NO DETACHED DARK HEADING BOX
               ===================================================== */}
 
           <section className="relative overflow-hidden border border-black/[0.07] bg-white px-6 py-10 shadow-[0_18px_60px_rgba(0,0,0,0.055)] sm:px-10 sm:py-14 lg:px-16 lg:py-16 ocean-hero">
@@ -367,8 +463,6 @@ function SuccessPageContent() {
                 Payment received
               </p>
 
-              {/* Heading remains directly on the page background/card.
-                  No dark rectangular block is placed behind it. */}
               <h1 className="mt-4 text-[clamp(2.35rem,6vw,4.5rem)] font-semibold leading-[0.98] tracking-[-0.065em] ocean-heading">
                 Order confirmed.
               </h1>
@@ -694,7 +788,7 @@ function SuccessPageContent() {
 
             <Link
               href="/shop"
-              className="inline-flex h-12 items-center justify-center rounded-full bg-[#111111] px-8 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.14)] transition duration-200 hover:-translate-y-0.5 hover:bg-black hover:shadow-[0_12px_30px_rgba(0,0,0,0.18)] focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 active:translate-y-0 ocean-primary-button"
+              className="group inline-flex h-12 items-center justify-center rounded-full bg-[#111111] px-8 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.14)] transition duration-200 hover:-translate-y-0.5 hover:bg-black hover:shadow-[0_12px_30px_rgba(0,0,0,0.18)] focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 active:translate-y-0 ocean-primary-button"
             >
               Continue Shopping
 
@@ -771,12 +865,15 @@ function SuccessPageContent() {
                   </p>
                 </div>
 
+                {/* =================================================
+                    FIXED SHELL IMAGE
+                    No /seashell.png dependency.
+                    ================================================= */}
+
                 <div className="mx-auto mt-7 flex w-fit items-center gap-3 border border-black/[0.07] bg-[#f7f7f4] px-6 py-4 ocean-soft-card">
-                  <img
-                    src="/seashell.jpg"
-                    alt=""
-                    className="h-10 w-10 object-contain"
-                  />
+                  <div className="flex h-10 w-10 items-center justify-center text-[#b9823c] ocean-shell-icon">
+                    <ShellIcon className="h-10 w-10" />
+                  </div>
 
                   <div className="text-left">
                     <p className="text-3xl font-bold tracking-[-0.04em]">
@@ -821,18 +918,6 @@ function SuccessPageContent() {
 /*
  * =========================================================
  * OCEAN MODE
- *
- * This does NOT change your existing logic.
- *
- * It activates whenever your existing global class is:
- *
- *     ocean-mode
- *
- * on html/body.
- *
- * IMPORTANT:
- * The main "Order confirmed." heading is NOT wrapped in
- * a separate dark block. The hero itself becomes ocean.
  * =========================================================
  */
 
@@ -977,6 +1062,19 @@ function OceanModeStyles() {
             #0d3039,
             #09252d
           ) !important;
+      }
+
+      /*
+       * =====================================================
+       * SHELL ICON
+       * =====================================================
+       */
+
+      :global(.ocean-mode) .ocean-shell-icon {
+        color: #f1c27d !important;
+        filter: drop-shadow(
+          0 4px 10px rgba(241, 194, 125, 0.14)
+        );
       }
 
       /*

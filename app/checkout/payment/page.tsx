@@ -15,16 +15,13 @@ declare global {
 type OrderSummary = {
   orderId: string;
   orderNumber: string;
-
   subtotalPaise: number;
   discountPaise: number;
   shippingPaise: number;
   taxPaise: number;
   totalPaise: number;
-
   couponId: string | null;
   couponCode: string | null;
-
   gstRate: number;
   pricesIncludeGst: boolean;
 };
@@ -43,6 +40,93 @@ function responseMessage(
   }
 
   return fallback;
+}
+
+/*
+ * =========================================================
+ * C-SHELL ICON
+ * =========================================================
+ *
+ * Self-contained SVG.
+ *
+ * No /seashell.png dependency.
+ * This completely eliminates the broken-image problem.
+ * =========================================================
+ */
+
+function SeashellIcon({
+  className = "h-7 w-7",
+}: {
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M8 42C8 24.327 18.745 12 32 12s24 12.327 24 30c0 5.523-10.745 10-24 10S8 47.523 8 42Z"
+        fill="currentColor"
+        fillOpacity="0.14"
+      />
+
+      <path
+        d="M8 42C8 24.327 18.745 12 32 12s24 12.327 24 30"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+
+      <path
+        d="M15 39c2.4-9.8 8.2-18.4 17-27"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        opacity="0.72"
+      />
+
+      <path
+        d="M24 43c1.2-12.1 3.8-21.6 8-31"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        opacity="0.72"
+      />
+
+      <path
+        d="M33 44c0-12.8 0-22.5-1-32"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        opacity="0.72"
+      />
+
+      <path
+        d="M42 43c-1.2-11.4-3.8-21.2-9-31"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        opacity="0.72"
+      />
+
+      <path
+        d="M51 39c-2.4-9.3-8.1-18-18-27"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        opacity="0.72"
+      />
+
+      <path
+        d="M8 42c3.8 7 13.4 10 24 10s20.2-3 24-10"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
 }
 
 function PaymentPageContent() {
@@ -99,8 +183,7 @@ function PaymentPageContent() {
 
           if (
             parsed &&
-            typeof parsed.orderId ===
-              "string"
+            typeof parsed.orderId === "string"
           ) {
             setOrderSummary({
               orderId:
@@ -135,12 +218,10 @@ function PaymentPageContent() {
                 ) || 0,
 
               couponId:
-                parsed.couponId ??
-                null,
+                parsed.couponId ?? null,
 
               couponCode:
-                parsed.couponCode ??
-                null,
+                parsed.couponCode ?? null,
 
               gstRate:
                 Number(
@@ -148,8 +229,7 @@ function PaymentPageContent() {
                 ),
 
               pricesIncludeGst:
-                parsed.pricesIncludeGst !==
-                false,
+                parsed.pricesIncludeGst !== false,
             });
           }
         }
@@ -182,8 +262,7 @@ function PaymentPageContent() {
 
           const balance =
             Number(
-              balanceData?.balancePaise ??
-                0,
+              balanceData?.balancePaise ?? 0,
             );
 
           if (
@@ -237,8 +316,7 @@ function PaymentPageContent() {
     Math.min(
       Math.max(
         0,
-        orderSummary?.discountPaise ??
-          0,
+        orderSummary?.discountPaise ?? 0,
       ),
       subtotal,
     );
@@ -246,15 +324,13 @@ function PaymentPageContent() {
   const shippingPaise =
     Math.max(
       0,
-      orderSummary?.shippingPaise ??
-        0,
+      orderSummary?.shippingPaise ?? 0,
     );
 
   const taxPaise =
     Math.max(
       0,
-      orderSummary?.taxPaise ??
-        0,
+      orderSummary?.taxPaise ?? 0,
     );
 
   const total =
@@ -514,8 +590,7 @@ function PaymentPageContent() {
 
       const serverAmount =
         Number(
-          razorpayOrder?.amount ??
-            0,
+          razorpayOrder?.amount ?? 0,
         );
 
       if (
@@ -782,9 +857,7 @@ function PaymentPageContent() {
 
       <div className="mx-auto max-w-[1240px] px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-14 xl:py-16">
 
-        {/* =================================================
-            HEADER
-        ================================================= */}
+        {/* HEADER */}
 
         <header className="payment-header border-b border-black/[0.09] pb-8 sm:pb-10">
 
@@ -799,7 +872,9 @@ function PaymentPageContent() {
               Bag
             </Link>
 
-            <span aria-hidden="true">/</span>
+            <span aria-hidden="true">
+              /
+            </span>
 
             <Link
               href="/checkout"
@@ -808,7 +883,9 @@ function PaymentPageContent() {
               Checkout
             </Link>
 
-            <span aria-hidden="true">/</span>
+            <span aria-hidden="true">
+              /
+            </span>
 
             <span className="payment-nav-current text-black/70">
               Payment
@@ -838,16 +915,11 @@ function PaymentPageContent() {
           </div>
         </header>
 
-
-        {/* =================================================
-            CONTENT
-        ================================================= */}
+        {/* CONTENT */}
 
         <div className="mt-8 grid gap-8 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_370px] lg:items-start xl:gap-12">
 
-          {/* =================================================
-              PAYMENT CARD
-          ================================================= */}
+          {/* PAYMENT CARD */}
 
           <section
             aria-labelledby="payment-heading"
@@ -857,7 +929,6 @@ function PaymentPageContent() {
             <div className="flex items-start justify-between gap-6">
 
               <div>
-
                 <p className="payment-card-eyebrow text-[10px] font-semibold uppercase tracking-[0.2em] text-black/30">
                   Step 3
                 </p>
@@ -873,7 +944,6 @@ function PaymentPageContent() {
                   Secure online payment powered by
                   Razorpay.
                 </p>
-
               </div>
 
               <div
@@ -897,10 +967,7 @@ function PaymentPageContent() {
 
             </div>
 
-
-            {/* =================================================
-                ONLINE PAYMENT
-            ================================================= */}
+            {/* ONLINE PAYMENT */}
 
             <div className="payment-method mt-7 rounded-[17px] border border-black bg-black/[0.018] p-5 sm:p-6">
 
@@ -951,10 +1018,7 @@ function PaymentPageContent() {
               </div>
             </div>
 
-
-            {/* =================================================
-                C-SHELLS
-            ================================================= */}
+            {/* C-SHELLS */}
 
             {shellBalancePaise > 0 && (
               <div className="shell-card mt-5 rounded-[18px] border border-black/[0.09] bg-white p-5 sm:p-6">
@@ -963,12 +1027,10 @@ function PaymentPageContent() {
 
                   <div className="flex min-w-0 items-start gap-3.5">
 
-                    <div className="shell-icon flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f4f4f1] ring-1 ring-inset ring-black/[0.04]">
-                      <img
-                        src="/seashell.jpg"
-                        alt="C-Shell"
-                        className="h-7 w-7 object-contain"
-                      />
+                    {/* FIXED: NO seashell.png */}
+
+                    <div className="shell-icon flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f4f4f1] text-[#087083] ring-1 ring-inset ring-black/[0.04]">
+                      <SeashellIcon className="h-7 w-7" />
                     </div>
 
                     <div className="min-w-0">
@@ -996,8 +1058,7 @@ function PaymentPageContent() {
                     type="button"
                     onClick={toggleShells}
                     disabled={
-                      maxShellDiscountPaise <=
-                      0
+                      maxShellDiscountPaise <= 0
                     }
                     className={`shell-toggle relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/25 focus-visible:ring-offset-2 ${
                       useShells
@@ -1017,7 +1078,6 @@ function PaymentPageContent() {
                   </button>
 
                 </div>
-
 
                 {useShells && (
                   <div className="shell-amount-box mt-5 rounded-[15px] bg-[#f7f7f5] p-4 sm:p-5">
@@ -1041,11 +1101,11 @@ function PaymentPageContent() {
 
                       <div className="relative flex-1">
 
-                        <img
-                          src="/seashell.jpg"
-                          alt=""
-                          className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 object-contain"
-                        />
+                        {/* FIXED: NO seashell.png */}
+
+                        <div className="pointer-events-none absolute left-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center text-[#087083]">
+                          <SeashellIcon className="h-5 w-5" />
+                        </div>
 
                         <input
                           type="number"
@@ -1063,8 +1123,7 @@ function PaymentPageContent() {
                             event,
                           ) =>
                             handleShellAmountChange(
-                              event.target
-                                .value,
+                              event.target.value,
                             )
                           }
                           className="shell-input h-11 w-full rounded-xl border border-black/[0.1] bg-white pl-10 pr-3 text-sm outline-none transition-colors duration-200 placeholder:text-black/25 focus:border-black focus:ring-1 focus:ring-black"
@@ -1113,17 +1172,13 @@ function PaymentPageContent() {
               </div>
             )}
 
-
-            {/* =================================================
-                ERROR
-            ================================================= */}
+            {/* ERROR */}
 
             {error && (
               <div
                 role="alert"
                 className="payment-error mt-6 flex items-start gap-3 rounded-[14px] border border-red-200 bg-red-50 px-4 py-3.5 text-sm text-red-700"
               >
-
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -1148,27 +1203,20 @@ function PaymentPageContent() {
                 <p className="leading-5">
                   {error}
                 </p>
-
               </div>
             )}
 
-
-            {/* =================================================
-                PAY
-            ================================================= */}
+            {/* PAY */}
 
             <button
               type="button"
-              onClick={
-                handlePayment
-              }
+              onClick={handlePayment}
               disabled={
                 paying ||
                 !orderSummary
               }
               className="payment-button group mt-7 inline-flex h-14 w-full items-center justify-center rounded-full bg-black px-7 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-black/90 hover:shadow-[0_12px_32px_rgba(0,0,0,0.16)] focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-4 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0 disabled:hover:shadow-none motion-reduce:transition-none"
             >
-
               <span>
                 {paying
                   ? "Processing…"
@@ -1185,9 +1233,7 @@ function PaymentPageContent() {
                   →
                 </span>
               )}
-
             </button>
-
 
             <div className="secure-payment mt-5 flex items-center justify-center gap-2 text-[10px] uppercase tracking-[0.14em] text-black/30">
 
@@ -1211,10 +1257,7 @@ function PaymentPageContent() {
 
           </section>
 
-
-          {/* =================================================
-              ORDER SUMMARY
-          ================================================= */}
+          {/* ORDER SUMMARY */}
 
           <aside className="h-fit lg:sticky lg:top-6">
 
@@ -1242,7 +1285,6 @@ function PaymentPageContent() {
 
               </div>
 
-
               <div className="mt-7 space-y-4 text-sm">
 
                 {/* Subtotal */}
@@ -1260,7 +1302,6 @@ function PaymentPageContent() {
                   </span>
 
                 </div>
-
 
                 {/* Coupon */}
 
@@ -1283,7 +1324,6 @@ function PaymentPageContent() {
 
                   </div>
                 )}
-
 
                 {/* GST */}
 
@@ -1319,7 +1359,6 @@ function PaymentPageContent() {
 
                 </div>
 
-
                 {/* GST included */}
 
                 {orderSummary
@@ -1329,7 +1368,6 @@ function PaymentPageContent() {
                     the product prices.
                   </p>
                 )}
-
 
                 {/* Shipping */}
 
@@ -1348,7 +1386,6 @@ function PaymentPageContent() {
                   </span>
 
                 </div>
-
 
                 {/* C-Shell */}
 
@@ -1369,7 +1406,6 @@ function PaymentPageContent() {
 
                   </div>
                 )}
-
 
                 {/* Final total */}
 
@@ -1401,10 +1437,7 @@ function PaymentPageContent() {
 
               </div>
 
-
-              {/* =================================================
-                  TRUST NOTE
-              ================================================= */}
+              {/* TRUST NOTE */}
 
               <div className="summary-trust mt-7 border-t border-black/[0.08] pt-5">
 
@@ -1440,7 +1473,6 @@ function PaymentPageContent() {
 
             </div>
 
-
             <p className="payment-footer-note mt-5 px-2 text-center text-[10px] uppercase tracking-[0.14em] text-black/25">
               Where every thread has a story.
             </p>
@@ -1456,22 +1488,10 @@ function PaymentPageContent() {
   );
 }
 
-
 /*
- * ===========================================================
+ * =========================================================
  * OCEAN MODE
- * ===========================================================
- *
- * IMPORTANT:
- *
- * The heading/header area stays TRANSPARENT.
- *
- * We do not put a dark rectangular background behind:
- *
- * "Complete your order."
- *
- * The entire page sits directly on the ocean background.
- * ===========================================================
+ * =========================================================
  */
 
 function PaymentOceanStyles() {
@@ -1479,12 +1499,6 @@ function PaymentOceanStyles() {
     <style
       dangerouslySetInnerHTML={{
         __html: `
-          /*
-           * =================================================
-           * MAIN PAGE
-           * =================================================
-           */
-
           .ocean-mode .payment-page {
             background:
               linear-gradient(
@@ -1493,74 +1507,47 @@ function PaymentOceanStyles() {
                 #062832 48%,
                 #031a21 100%
               ) !important;
-
             color: #ecfeff !important;
           }
 
-
-          /*
-           * =================================================
-           * HEADER
-           *
-           * Completely transparent.
-           * =================================================
-           */
-
           .ocean-mode .payment-header {
             background: transparent !important;
-            border-color:
-              rgba(103, 232, 249, 0.10) !important;
+            border-color: rgba(103, 232, 249, 0.10) !important;
             box-shadow: none !important;
           }
 
           .ocean-mode .payment-nav {
-            color:
-              rgba(165, 243, 252, 0.36) !important;
+            color: rgba(165, 243, 252, 0.36) !important;
           }
 
           .ocean-mode .payment-nav a:hover {
-            color:
-              #a5f3fc !important;
+            color: #a5f3fc !important;
           }
 
           .ocean-mode .payment-nav-current {
-            color:
-              rgba(207, 250, 254, 0.70) !important;
+            color: rgba(207, 250, 254, 0.70) !important;
           }
 
           .ocean-mode .payment-line {
-            background:
-              rgba(34, 211, 238, 0.65) !important;
-
+            background: rgba(34, 211, 238, 0.65) !important;
             box-shadow:
               0 0 12px
               rgba(34, 211, 238, 0.35);
           }
 
           .ocean-mode .payment-eyebrow {
-            color:
-              rgba(103, 232, 249, 0.52) !important;
+            color: rgba(103, 232, 249, 0.52) !important;
           }
 
           .ocean-mode .payment-heading {
             background: transparent !important;
-            color:
-              #effcff !important;
-
+            color: #effcff !important;
             box-shadow: none !important;
           }
 
           .ocean-mode .payment-description {
-            color:
-              rgba(220, 247, 250, 0.44) !important;
+            color: rgba(220, 247, 250, 0.44) !important;
           }
-
-
-          /*
-           * =================================================
-           * PAYMENT CARD
-           * =================================================
-           */
 
           .ocean-mode .payment-card {
             background:
@@ -1580,41 +1567,25 @@ function PaymentOceanStyles() {
           }
 
           .ocean-mode .payment-card-eyebrow {
-            color:
-              rgba(103, 232, 249, 0.45) !important;
+            color: rgba(103, 232, 249, 0.45) !important;
           }
 
           .ocean-mode .payment-card-title {
-            color:
-              #effcff !important;
+            color: #effcff !important;
           }
 
           .ocean-mode .payment-card-description {
-            color:
-              rgba(220, 247, 250, 0.42) !important;
+            color: rgba(220, 247, 250, 0.42) !important;
           }
 
           .ocean-mode .payment-lock-icon {
-            background:
-              rgba(103, 232, 249, 0.07) !important;
-
-            color:
-              rgba(165, 243, 252, 0.60) !important;
+            background: rgba(103, 232, 249, 0.07) !important;
+            color: rgba(165, 243, 252, 0.60) !important;
           }
 
-
-          /*
-           * =================================================
-           * ONLINE PAYMENT METHOD
-           * =================================================
-           */
-
           .ocean-mode .payment-method {
-            background:
-              rgba(6, 42, 51, 0.70) !important;
-
-            border-color:
-              rgba(103, 232, 249, 0.30) !important;
+            background: rgba(6, 42, 51, 0.70) !important;
+            border-color: rgba(103, 232, 249, 0.30) !important;
           }
 
           .ocean-mode .payment-method-icon {
@@ -1625,8 +1596,7 @@ function PaymentOceanStyles() {
                 #075968
               ) !important;
 
-            color:
-              #ecfeff !important;
+            color: #ecfeff !important;
 
             box-shadow:
               0 0 18px
@@ -1634,47 +1604,32 @@ function PaymentOceanStyles() {
           }
 
           .ocean-mode .payment-method-title {
-            color:
-              #effcff !important;
+            color: #effcff !important;
           }
 
           .ocean-mode .payment-method-description {
-            color:
-              rgba(220, 247, 250, 0.42) !important;
+            color: rgba(220, 247, 250, 0.42) !important;
           }
 
           .ocean-mode .payment-radio {
-            border-color:
-              #67e8f9 !important;
+            border-color: #67e8f9 !important;
           }
 
           .ocean-mode .payment-radio-dot {
-            background:
-              #22d3ee !important;
-
+            background: #22d3ee !important;
             box-shadow:
               0 0 10px
               rgba(34, 211, 238, 0.50);
           }
 
-
-          /*
-           * =================================================
-           * C-SHELL CARD
-           * =================================================
-           */
-
           .ocean-mode .shell-card {
-            background:
-              rgba(5, 36, 44, 0.90) !important;
-
-            border-color:
-              rgba(103, 232, 249, 0.11) !important;
+            background: rgba(5, 36, 44, 0.90) !important;
+            border-color: rgba(103, 232, 249, 0.11) !important;
           }
 
           .ocean-mode .shell-icon {
-            background:
-              rgba(103, 232, 249, 0.07) !important;
+            background: rgba(103, 232, 249, 0.07) !important;
+            color: #67e8f9 !important;
 
             box-shadow:
               inset 0 0 0 1px
@@ -1682,77 +1637,49 @@ function PaymentOceanStyles() {
           }
 
           .ocean-mode .shell-title {
-            color:
-              #effcff !important;
+            color: #effcff !important;
           }
 
           .ocean-mode .shell-description {
-            color:
-              rgba(220, 247, 250, 0.43) !important;
+            color: rgba(220, 247, 250, 0.43) !important;
           }
 
           .ocean-mode .shell-balance {
-            color:
-              #a5f3fc !important;
+            color: #a5f3fc !important;
           }
 
-
-          /*
-           * =================================================
-           * C-SHELL TOGGLE
-           * =================================================
-           */
-
           .ocean-mode .shell-toggle {
-            background:
-              rgba(103, 232, 249, 0.14) !important;
+            background: rgba(103, 232, 249, 0.14) !important;
           }
 
           .ocean-mode .shell-toggle[aria-pressed="true"] {
-            background:
-              #087083 !important;
+            background: #087083 !important;
 
             box-shadow:
               0 0 16px
               rgba(34, 211, 238, 0.15);
           }
 
-
-          /*
-           * =================================================
-           * C-SHELL AMOUNT
-           * =================================================
-           */
-
           .ocean-mode .shell-amount-box {
-            background:
-              rgba(3, 26, 33, 0.72) !important;
+            background: rgba(3, 26, 33, 0.72) !important;
           }
 
           .ocean-mode .shell-label {
-            color:
-              rgba(207, 250, 254, 0.48) !important;
+            color: rgba(207, 250, 254, 0.48) !important;
           }
 
           .ocean-mode .shell-discount {
-            color:
-              #a5f3fc !important;
+            color: #a5f3fc !important;
           }
 
           .ocean-mode .shell-input {
-            background:
-              rgba(7, 47, 56, 0.90) !important;
-
-            border-color:
-              rgba(103, 232, 249, 0.13) !important;
-
-            color:
-              #effcff !important;
+            background: rgba(7, 47, 56, 0.90) !important;
+            border-color: rgba(103, 232, 249, 0.13) !important;
+            color: #effcff !important;
           }
 
           .ocean-mode .shell-input:focus {
-            border-color:
-              rgba(103, 232, 249, 0.55) !important;
+            border-color: rgba(103, 232, 249, 0.55) !important;
 
             box-shadow:
               0 0 0 1px
@@ -1760,55 +1687,28 @@ function PaymentOceanStyles() {
           }
 
           .ocean-mode .shell-all-button {
-            color:
-              rgba(207, 250, 254, 0.55) !important;
-
-            border-color:
-              rgba(103, 232, 249, 0.13) !important;
+            color: rgba(207, 250, 254, 0.55) !important;
+            border-color: rgba(103, 232, 249, 0.13) !important;
           }
 
           .ocean-mode .shell-all-button:hover {
-            color:
-              #a5f3fc !important;
-
-            border-color:
-              rgba(103, 232, 249, 0.40) !important;
+            color: #a5f3fc !important;
+            border-color: rgba(103, 232, 249, 0.40) !important;
           }
 
           .ocean-mode .shell-help {
-            color:
-              rgba(220, 247, 250, 0.30) !important;
+            color: rgba(220, 247, 250, 0.30) !important;
           }
 
           .ocean-mode .shell-help-value {
-            color:
-              rgba(165, 243, 252, 0.48) !important;
+            color: rgba(165, 243, 252, 0.48) !important;
           }
-
-
-          /*
-           * =================================================
-           * ERROR
-           * =================================================
-           */
 
           .ocean-mode .payment-error {
-            background:
-              rgba(127, 29, 29, 0.18) !important;
-
-            border-color:
-              rgba(248, 113, 113, 0.25) !important;
-
-            color:
-              #fecaca !important;
+            background: rgba(127, 29, 29, 0.18) !important;
+            border-color: rgba(248, 113, 113, 0.25) !important;
+            color: #fecaca !important;
           }
-
-
-          /*
-           * =================================================
-           * PAY BUTTON
-           * =================================================
-           */
 
           .ocean-mode .payment-button,
           .ocean-mode .payment-primary-button {
@@ -1819,8 +1719,7 @@ function PaymentOceanStyles() {
                 #075968
               ) !important;
 
-            color:
-              #ecfeff !important;
+            color: #ecfeff !important;
 
             box-shadow:
               0 12px 32px
@@ -1845,24 +1744,9 @@ function PaymentOceanStyles() {
               rgba(34, 211, 238, 0.12) !important;
           }
 
-
-          /*
-           * =================================================
-           * SECURE PAYMENT
-           * =================================================
-           */
-
           .ocean-mode .secure-payment {
-            color:
-              rgba(165, 243, 252, 0.32) !important;
+            color: rgba(165, 243, 252, 0.32) !important;
           }
-
-
-          /*
-           * =================================================
-           * ORDER SUMMARY
-           * =================================================
-           */
 
           .ocean-mode .order-summary {
             background:
@@ -1882,122 +1766,76 @@ function PaymentOceanStyles() {
           }
 
           .ocean-mode .summary-eyebrow {
-            color:
-              rgba(103, 232, 249, 0.46) !important;
+            color: rgba(103, 232, 249, 0.46) !important;
           }
 
           .ocean-mode .summary-title {
-            color:
-              #effcff !important;
+            color: #effcff !important;
           }
 
           .ocean-mode .summary-order-number {
-            color:
-              rgba(103, 232, 249, 0.34) !important;
+            color: rgba(103, 232, 249, 0.34) !important;
           }
 
           .ocean-mode .summary-muted {
-            color:
-              rgba(220, 247, 250, 0.44) !important;
+            color: rgba(220, 247, 250, 0.44) !important;
           }
 
           .ocean-mode .summary-value {
-            color:
-              #effcff !important;
+            color: #effcff !important;
           }
 
           .ocean-mode .summary-gst-rate {
-            color:
-              rgba(165, 243, 252, 0.30) !important;
+            color: rgba(165, 243, 252, 0.30) !important;
           }
 
           .ocean-mode .summary-note {
-            color:
-              rgba(220, 247, 250, 0.30) !important;
+            color: rgba(220, 247, 250, 0.30) !important;
           }
-
-
-          /*
-           * Green discounts remain visible but
-           * become ocean-friendly.
-           */
 
           .ocean-mode .summary-value.text-green-700 {
-            color:
-              #86efac !important;
+            color: #86efac !important;
           }
 
-
-          /*
-           * =================================================
-           * TOTAL
-           * =================================================
-           */
-
           .ocean-mode .summary-total {
-            border-color:
-              rgba(103, 232, 249, 0.11) !important;
+            border-color: rgba(103, 232, 249, 0.11) !important;
           }
 
           .ocean-mode .summary-total-label {
-            color:
-              #effcff !important;
+            color: #effcff !important;
           }
 
           .ocean-mode .summary-inr {
-            color:
-              rgba(165, 243, 252, 0.30) !important;
+            color: rgba(165, 243, 252, 0.30) !important;
           }
 
           .ocean-mode .summary-total-value {
-            color:
-              #a5f3fc !important;
+            color: #a5f3fc !important;
 
             text-shadow:
               0 0 18px
               rgba(34, 211, 238, 0.12);
           }
 
-
-          /*
-           * =================================================
-           * TRUST NOTE
-           * =================================================
-           */
-
           .ocean-mode .summary-trust {
-            border-color:
-              rgba(103, 232, 249, 0.08) !important;
+            border-color: rgba(103, 232, 249, 0.08) !important;
           }
 
           .ocean-mode .summary-trust-icon {
-            background:
-              rgba(103, 232, 249, 0.07) !important;
-
-            color:
-              rgba(165, 243, 252, 0.60) !important;
+            background: rgba(103, 232, 249, 0.07) !important;
+            color: rgba(165, 243, 252, 0.60) !important;
           }
 
           .ocean-mode .summary-trust-text {
-            color:
-              rgba(220, 247, 250, 0.35) !important;
+            color: rgba(220, 247, 250, 0.35) !important;
           }
 
           .ocean-mode .payment-footer-note {
-            color:
-              rgba(103, 232, 249, 0.25) !important;
+            color: rgba(103, 232, 249, 0.25) !important;
           }
 
-
-          /*
-           * =================================================
-           * LOADING
-           * =================================================
-           */
-
           .ocean-mode .payment-skeleton {
-            background:
-              rgba(103, 232, 249, 0.07) !important;
+            background: rgba(103, 232, 249, 0.07) !important;
           }
 
           .ocean-mode .payment-loading-card {
@@ -2009,13 +1847,6 @@ function PaymentOceanStyles() {
               ) !important;
           }
 
-
-          /*
-           * =================================================
-           * FOCUS RINGS
-           * =================================================
-           */
-
           .ocean-mode .payment-page
             a:focus-visible,
           .ocean-mode .payment-page
@@ -2026,13 +1857,6 @@ function PaymentOceanStyles() {
               rgba(103, 232, 249, 0.70) !important;
           }
 
-
-          /*
-           * =================================================
-           * MOBILE
-           * =================================================
-           */
-
           @media (max-width: 1023px) {
             .ocean-mode .payment-card,
             .ocean-mode .order-summary {
@@ -2041,13 +1865,6 @@ function PaymentOceanStyles() {
                 rgba(0, 0, 0, 0.17) !important;
             }
           }
-
-
-          /*
-           * =================================================
-           * REDUCED MOTION
-           * =================================================
-           */
 
           @media (prefers-reduced-motion: reduce) {
             .ocean-mode .payment-page *,
@@ -2063,7 +1880,6 @@ function PaymentOceanStyles() {
     />
   );
 }
-
 
 /*
  * =========================================================

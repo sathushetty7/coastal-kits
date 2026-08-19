@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+const OCEAN_MODE_KEY = "coastal-ocean-mode";
+const OCEAN_MODE_EVENT = "ocean-mode-changed";
+
 function CoastIcon() {
   return (
     <svg
@@ -53,44 +56,110 @@ function OceanIcon() {
   );
 }
 
+function getOceanMode(): boolean {
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  return (
+    window.localStorage.getItem(OCEAN_MODE_KEY) ===
+    "true"
+  );
+}
+
+function applyOceanMode(enabled: boolean) {
+  if (typeof document === "undefined") {
+    return;
+  }
+
+  /*
+   * IMPORTANT:
+   * Change the document class immediately.
+   * Do this before React state updates so the entire
+   * page, including the navbar, can respond in the
+   * same browser frame.
+   */
+  document.documentElement.classList.toggle(
+    "ocean-mode",
+    enabled,
+  );
+
+  window.localStorage.setItem(
+    OCEAN_MODE_KEY,
+    String(enabled),
+  );
+
+  /*
+   * Tell every OceanModeToggle instance that the
+   * global mode changed.
+   */
+  window.dispatchEvent(
+    new CustomEvent(OCEAN_MODE_EVENT, {
+      detail: {
+        oceanMode: enabled,
+      },
+    }),
+  );
+}
+
 export default function OceanModeToggle() {
   const [oceanMode, setOceanMode] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const savedMode =
-      window.localStorage.getItem("coastal-ocean-mode") === "true";
+    const savedMode = getOceanMode();
+
+    /*
+     * Apply the saved mode immediately when mounted.
+     */
+    applyOceanMode(savedMode);
 
     setOceanMode(savedMode);
     setMounted(true);
 
-    if (savedMode) {
-      document.documentElement.classList.add("ocean-mode");
-    } else {
-      document.documentElement.classList.remove("ocean-mode");
-    }
+    const handleOceanModeChange = (
+      event: Event,
+    ) => {
+      const customEvent =
+        event as CustomEvent<{
+          oceanMode?: boolean;
+        }>;
+
+      const nextMode =
+        customEvent.detail?.oceanMode;
+
+      if (
+        typeof nextMode === "boolean"
+      ) {
+        setOceanMode(nextMode);
+      } else {
+        setOceanMode(getOceanMode());
+      }
+    };
+
+    window.addEventListener(
+      OCEAN_MODE_EVENT,
+      handleOceanModeChange,
+    );
+
+    return () => {
+      window.removeEventListener(
+        OCEAN_MODE_EVENT,
+        handleOceanModeChange,
+      );
+    };
   }, []);
 
   function toggleOceanMode() {
-    const nextMode = !oceanMode;
+    const nextMode = !getOceanMode();
+
+    /*
+     * Apply the global class FIRST.
+     * React state comes immediately after.
+     */
+    applyOceanMode(nextMode);
 
     setOceanMode(nextMode);
-
-    if (nextMode) {
-      document.documentElement.classList.add("ocean-mode");
-
-      window.localStorage.setItem(
-        "coastal-ocean-mode",
-        "true",
-      );
-    } else {
-      document.documentElement.classList.remove("ocean-mode");
-
-      window.localStorage.setItem(
-        "coastal-ocean-mode",
-        "false",
-      );
-    }
   }
 
   /*
@@ -171,15 +240,11 @@ export default function OceanModeToggle() {
         }
       `}
     >
-      {/* COAST LABEL */}
-
       {!oceanMode && (
         <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-black/65">
           COAST
         </span>
       )}
-
-      {/* TOGGLE TRACK */}
 
       <span
         className={`
@@ -198,8 +263,6 @@ export default function OceanModeToggle() {
           }
         `}
       >
-        {/* Coast icon */}
-
         <span
           className={`
             absolute
@@ -220,8 +283,6 @@ export default function OceanModeToggle() {
         >
           <CoastIcon />
         </span>
-
-        {/* Ocean icon */}
 
         <span
           className={`
@@ -245,8 +306,6 @@ export default function OceanModeToggle() {
           <OceanIcon />
         </span>
 
-        {/* MOVING KNOB */}
-
         <span
           className={`
             absolute
@@ -267,8 +326,6 @@ export default function OceanModeToggle() {
           `}
         />
       </span>
-
-      {/* OCEAN LABEL */}
 
       {oceanMode && (
         <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#075985]">

@@ -458,7 +458,7 @@ export default function ProductCard({
         >
           <h3
             className="
-              text-[14px]
+              text-[15px]
               font-medium
               uppercase
               leading-[1.3]
@@ -468,7 +468,6 @@ export default function ProductCard({
               duration-300
               ease-out
               hover:opacity-55
-              sm:text-[15px]
             "
             style={{
               fontFamily:

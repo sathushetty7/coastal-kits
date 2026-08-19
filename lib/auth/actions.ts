@@ -220,6 +220,69 @@ export async function signUp(
 
   /*
    * ---------------------------------------------------------
+   * CHECK WHETHER ACCOUNT ALREADY EXISTS
+   * ---------------------------------------------------------
+   *
+   * Supabase can intentionally hide existing-user errors
+   * during signUp() when email enumeration protection is
+   * enabled. Therefore we explicitly check the Auth users
+   * using the admin client before creating the account.
+   */
+
+  try {
+    const adminSupabase =
+      createAdminClient();
+
+    const {
+      data: existingUsers,
+      error: existingUserError,
+    } =
+      await adminSupabase.auth.admin.listUsers({
+        page: 1,
+        perPage: 1000,
+      });
+
+    if (existingUserError) {
+      console.error(
+        "EXISTING USER CHECK ERROR:",
+        existingUserError,
+      );
+
+      return {
+        error:
+          "Unable to verify your account. Please try again.",
+      };
+    }
+
+    const emailAlreadyExists =
+      existingUsers.users.some(
+        (user) =>
+          user.email
+            ?.trim()
+            .toLowerCase() ===
+          email,
+      );
+
+    if (emailAlreadyExists) {
+      return {
+        error:
+          "An account with this email already exists. Please sign in instead.",
+      };
+    }
+  } catch (error) {
+    console.error(
+      "EXISTING USER CHECK ERROR:",
+      error,
+    );
+
+    return {
+      error:
+        "Unable to verify your account. Please try again.",
+    };
+  }
+
+  /*
+   * ---------------------------------------------------------
    * Referral validation
    * ---------------------------------------------------------
    */
